@@ -1,0 +1,1428 @@
+{
+  "users": [],
+  "ingredients": [
+    {
+      "id": "ing_rosemary",
+      "name": "Rosemary Leaf Extract & Essential Oil",
+      "origin": "100% Natural Botanical",
+      "category": "Scalp Stimulator & Density Booster",
+      "benefits": "Rich in carnosic acid; invigorating botanical known in herbal traditions to enhance micro-circulation at the root, supporting visible hair density and strand vitality.",
+      "bestFor": [
+        "Hair Density",
+        "Scalp Vitality",
+        "Fine Strands",
+        "Root Sluggishness"
+      ],
+      "contraindications": "Massage into scalp parting lines; gentle botanical formulation.",
+      "isPrescription": false,
+      "isNatural": true
+    },
+    {
+      "id": "ing_amla",
+      "name": "Organic Amla (Indian Gooseberry)",
+      "origin": "100% Natural Botanical",
+      "category": "Antioxidant & Melanin Preserver",
+      "benefits": "One of nature's richest sources of Vitamin C, tannins, and flavonoids. Strengthens hair shafts from the cortex, reduces visual premature graying, and imparts deep natural sheen.",
+      "bestFor": [
+        "Hair Elasticity",
+        "Strand Brittleness",
+        "Vibrant Lustre",
+        "Root Nourishment"
+      ],
+      "contraindications": "Safe for all hair textures and color-treated strands.",
+      "isPrescription": false,
+      "isNatural": true
+    },
+    {
+      "id": "ing_bhringraj",
+      "name": "Bhringraj Extract (Eclipta Alba - 'King of Hair')",
+      "origin": "Ayurvedic Natural Botanical",
+      "category": "Follicle Rejuvenator",
+      "benefits": "Ancient Ayurvedic botanical with natural phytosterols and minerals that calm irritated scalps, combat seasonal shedding appearance, and encourage lush hair thickness.",
+      "bestFor": [
+        "Scalp Comfort",
+        "Hair Thinning Appearance",
+        "Dry Roots"
+      ],
+      "contraindications": "Traditional herbal oil; apply warm as a pre-wash ritual.",
+      "isPrescription": false,
+      "isNatural": true
+    },
+    {
+      "id": "ing_argan",
+      "name": "Cold-Pressed Virgin Argan Oil",
+      "origin": "100% Pure Plant Oil",
+      "category": "Nutrient Lipid & Mirror Shine",
+      "benefits": "Extracted from Moroccan argan kernels. Packed with squalene, oleic and linoleic fatty acids to coat cuticles in a weightless reflective seal that banishes flyaways.",
+      "bestFor": [
+        "Cuticle Frizz",
+        "Dry Ends",
+        "High Porosity",
+        "Heat Defense"
+      ],
+      "contraindications": "Use 2-3 drops on damp or dry hair lengths.",
+      "isPrescription": false,
+      "isNatural": true
+    },
+    {
+      "id": "ing_jojoba",
+      "name": "Golden Cold-Pressed Jojoba Oil",
+      "origin": "100% Pure Plant Liquid Wax",
+      "category": "Biomimetic Sebum Balancer",
+      "benefits": "A liquid wax ester virtually identical to human sebum. Gently dissolves follicle buildup while regulating oil balance without leaving a greasy residue.",
+      "bestFor": [
+        "Oily Scalp",
+        "Combination Complexion",
+        "Scalp Clogs",
+        "Hair Softness"
+      ],
+      "contraindications": "Ideal for both scalp massage and lightweight facial moisture.",
+      "isPrescription": false,
+      "isNatural": true
+    },
+    {
+      "id": "ing_ricewater",
+      "name": "Fermented Rice Water (Pitera & Inositol)",
+      "origin": "Fermented Natural Botanical",
+      "category": "Tensile Strength & Elasticity",
+      "benefits": "Inspired by the Yao women of Huangluo. Fermented amino acids and inositol penetrate damaged hair fibers to increase tensile strength and smooth jagged cuticles.",
+      "bestFor": [
+        "Damaged Hair",
+        "Low Elasticity",
+        "Hair Breakage",
+        "Curl Clumping"
+      ],
+      "contraindications": "Use as a weekly post-cleansing rinse for high protein needs.",
+      "isPrescription": false,
+      "isNatural": true
+    },
+    {
+      "id": "ing_aloe",
+      "name": "Organic Aloe Vera Leaf Juice (99% Pure Inner Fillet)",
+      "origin": "100% Pure Plant Gel",
+      "category": "Hydrating Humectant & Scalp Soother",
+      "benefits": "Contains proteolytic enzymes that dissolve dead skin flakes on the scalp, along with acemannan polysaccharides that flood dehydrated skin and hair with moisture.",
+      "bestFor": [
+        "Scalp Flakiness",
+        "Skin Redness",
+        "Dehydrated Curls",
+        "Sun Soothing"
+      ],
+      "contraindications": "Suitable for daily use across all skin and hair types.",
+      "isPrescription": false,
+      "isNatural": true
+    },
+    {
+      "id": "ing_shea",
+      "name": "Raw Unrefined Shea Butter",
+      "origin": "Wild-Harvested Plant Butter",
+      "category": "Deep Occlusive Moisture Seal",
+      "benefits": "Rich in cinnamic acid, lupeol, and plant phytosterols. Creates a protective natural shield that seals moisture inside high-porosity coily or curly hair.",
+      "bestFor": [
+        "Type 3 & 4 Curls",
+        "Extremely Dry Ends",
+        "Cracked Skin",
+        "Split Ends"
+      ],
+      "contraindications": "Melt between palms before applying to coarse or dry hair.",
+      "isPrescription": false,
+      "isNatural": true
+    },
+    {
+      "id": "ing_hibiscus",
+      "name": "Wild Hibiscus Flower Extract",
+      "origin": "100% Natural Floral Botanical",
+      "category": "Natural Alpha-Hydroxy Acid & Gloss",
+      "benefits": "Known as the 'Botox plant' of herbs; rich in gentle natural AHAs and botanical mucilage that detangles, tightens hair cuticles, and restores bounce.",
+      "bestFor": [
+        "Dull Strands",
+        "Scalp Sloughing",
+        "Limp Waves",
+        "Tone Radiance"
+      ],
+      "contraindications": "Gentle floral extract; safe for daily or weekly use.",
+      "isPrescription": false,
+      "isNatural": true
+    },
+    {
+      "id": "ing_teatree",
+      "name": "Australian Tea Tree Leaf Hydrosol & Oil",
+      "origin": "Steam-Distilled Pure Essential Oil",
+      "category": "Purifying Scalp & Pore Clarifier",
+      "benefits": "Natural terpinen-4-ol targets surface fungal imbalances responsible for dandruff appearance, clearing clogged hair follicles and excess scalp sebum.",
+      "bestFor": [
+        "Scalp Itch",
+        "Dandruff Appearance",
+        "Oily Roots",
+        "Blemish Prone"
+      ],
+      "contraindications": "Always used in safe cosmetic dilutions; do not apply undiluted oil.",
+      "isPrescription": false,
+      "isNatural": true
+    },
+    {
+      "id": "ing_centella",
+      "name": "Centella Asiatica (Cica / Tiger Grass)",
+      "origin": "100% Natural Herb",
+      "category": "Superficial Redness & Barrier Calmative",
+      "benefits": "Active madecassoside and asiaticoside calm visible dermal and scalp irritation, reinforcing fragile cellular membranes against environmental stress.",
+      "bestFor": [
+        "Visible Redness",
+        "Reactive Barrier",
+        "Scalp Sensitivity"
+      ],
+      "contraindications": "Incredibly gentle; safe for daily morning and night soothing.",
+      "isPrescription": false,
+      "isNatural": true
+    },
+    {
+      "id": "ing_oatmeal",
+      "name": "Colloidal Oat Flour (Avena Sativa)",
+      "origin": "100% Natural Grain Extract",
+      "category": "Microbiome Nurturer & Anti-Irritant",
+      "benefits": "Natural avenanthramides and beta-glucans provide immediate comfort to itchy, dry scalps and tight skin, forming a protective moisture-holding matrix.",
+      "bestFor": [
+        "Dry Flakes",
+        "Scalp Prickling",
+        "Dehydrated Complexion"
+      ],
+      "contraindications": "Hypoallergenic cosmetic natural ingredient.",
+      "isPrescription": false,
+      "isNatural": true
+    },
+    {
+      "id": "ing_rosehip",
+      "name": "Cold-Pressed Rosehip Seed Oil",
+      "origin": "100% Pure Plant Seed Oil",
+      "category": "Carotenoid Cell Renewal & Tone",
+      "benefits": "Cold-pressed wild rose hips brimming with trans-retinoic acid precursors, omegas 3, 6, and 9. Fades the appearance of dark spots and restores skin glow.",
+      "bestFor": [
+        "Uneven Tone",
+        "Sun Spots",
+        "Loss of Suppleness"
+      ],
+      "contraindications": "Store away from direct light; best applied as nighttime serum.",
+      "isPrescription": false,
+      "isNatural": true
+    },
+    {
+      "id": "ing_squalane",
+      "name": "100% Olive-Derived Plant Squalane",
+      "origin": "Pure Olive Botanical Lipid",
+      "category": "Biomimetic Featherweight Moisture",
+      "benefits": "Eco-extracted from Mediterranean olives. Completely weightless, biocompatible lipid that locks in hydration for both skin and hair without clogging pores.",
+      "bestFor": [
+        "Fine Hair Dryness",
+        "Skin Dehydration",
+        "Silk Finish"
+      ],
+      "contraindications": "Suitable for all hair and skin types daily.",
+      "isPrescription": false,
+      "isNatural": true
+    }
+  ],
+  "products": [
+    {
+      "id": "prod_hair_01",
+      "name": "Ayurvedic Amla, Rosemary & Bhringraj Scalp Nectar",
+      "brand": "Nexus Naturals",
+      "category": "100% Botanical Scalp Oil",
+      "keyIngredients": [
+        "Rosemary Leaf Extract",
+        "Organic Amla",
+        "Bhringraj",
+        "Golden Jojoba"
+      ],
+      "skinFit": "All Scalp Types / Thinning & Dry Roots",
+      "howToUse": "Warm 1-2 droppers between fingers and massage thoroughly into scalp partings 2-3 hours before shampooing or leave overnight.",
+      "price": "$38"
+    },
+    {
+      "id": "prod_hair_02",
+      "name": "Fermented Rice Water & Hibiscus Curl Recovery Mask",
+      "brand": "Nexus Naturals",
+      "category": "Natural Conditioning Mask",
+      "keyIngredients": [
+        "Fermented Rice Water",
+        "Wild Hibiscus",
+        "Aloe Vera",
+        "Murumuru Butter"
+      ],
+      "skinFit": "Wavy, Curly & Damaged Strands",
+      "howToUse": "Saturate clean wet lengths from mid-shaft to tips. Detangle with wide-tooth comb. Rinse after 10 minutes with cool water.",
+      "price": "$36"
+    },
+    {
+      "id": "prod_hair_03",
+      "name": "Cold-Pressed Argan & Olive Squalane Silk Drops",
+      "brand": "Nexus Naturals",
+      "category": "100% Plant Finishing Serum",
+      "keyIngredients": [
+        "Cold-Pressed Virgin Argan Oil",
+        "Olive Squalane",
+        "Sweet Almond Oil"
+      ],
+      "skinFit": "Dry Ends, Frizzy Waves & Dull Hair",
+      "howToUse": "Rub 2 drops between palms and smooth over ends to eliminate flyaways and seal in natural gloss.",
+      "price": "$32"
+    },
+    {
+      "id": "prod_hair_04",
+      "name": "Tea Tree & Aloe Vera Scalp Clarifying Elixir",
+      "brand": "Nexus Naturals",
+      "category": "Purifying Scalp Rinse",
+      "keyIngredients": [
+        "Tea Tree Hydrosol",
+        "Organic Aloe Vera",
+        "Apple Cider Vinegar",
+        "Peppermint"
+      ],
+      "skinFit": "Oily Scalp, Flakes & Product Buildup",
+      "howToUse": "Apply to wet scalp before shampoo. Work into roots for 2 minutes to dissolve residue and refresh hair follicles.",
+      "price": "$28"
+    },
+    {
+      "id": "prod_skin_01",
+      "name": "Centella Asiatica & Colloidal Oat Soothing Emulsion",
+      "brand": "Nexus Naturals",
+      "category": "Gentle Botanical Moisturizer",
+      "keyIngredients": [
+        "Centella Asiatica",
+        "Colloidal Oatmeal",
+        "Olive Squalane"
+      ],
+      "skinFit": "Sensitive, Redness-Prone & Dry Skin",
+      "howToUse": "Press into damp face and neck morning and night for calm, resilient skin.",
+      "price": "$42"
+    },
+    {
+      "id": "prod_skin_02",
+      "name": "Cold-Pressed Rosehip & Jojoba Golden Radiance Oil",
+      "brand": "Nexus Naturals",
+      "category": "Natural Glow Serum",
+      "keyIngredients": [
+        "Rosehip Seed Oil",
+        "Golden Jojoba",
+        "Vitamin E"
+      ],
+      "skinFit": "Dullness, Dehydration & Uneven Tone",
+      "howToUse": "Warm 3 drops and press into skin as final step of evening routine.",
+      "price": "$46"
+    },
+    {
+      "id": "prod_skin_03",
+      "name": "Clarifying Botanical Amino Gel Cleanser",
+      "brand": "Nexus Naturals",
+      "category": "Gentle Amino Acid Cleanser",
+      "routineStep": "Purify / Cleanse",
+      "keyIngredients": [
+        "Green Tea Leaf Extract",
+        "White Willow Bark",
+        "Botanical Amino Acids",
+        "Organic Aloe Vera"
+      ],
+      "skinFit": "All Skin Types / Daily Non-Stripping Cleanse",
+      "howToUse": "Lather 1-2 pumps with lukewarm water; massage face in gentle circular motions for 45 seconds to dissolve airborne impurities.",
+      "price": ""
+    },
+    {
+      "id": "prod_skin_04",
+      "name": "Cellular Hydration Micro-Essence (Tremella & Bio-Hyaluronic Dew)",
+      "brand": "Nexus Naturals",
+      "category": "Multi-Molecular Hydrating Essence",
+      "routineStep": "Hydrate & Prep",
+      "keyIngredients": [
+        "Tremella Snow Mushroom",
+        "Multi-Molecular Hyaluronic Acid",
+        "Fermented Rice Water",
+        "Panthenol"
+      ],
+      "skinFit": "Dehydrated, Parched, Dull Complexion",
+      "howToUse": "Dispense 4-5 drops onto palms and press gently into damp skin immediately following cleansing.",
+      "price": ""
+    },
+    {
+      "id": "prod_skin_05",
+      "name": "Pore Refine & Radiance Phyto-Serum (5% Niacinamide + Cica)",
+      "brand": "Nexus Naturals",
+      "category": "Tone & Texture Treatment Serum",
+      "routineStep": "Target & Refine",
+      "keyIngredients": [
+        "Niacinamide (5%)",
+        "Centella Asiatica (Cica)",
+        "Potassium Azeloyl Diglycinate",
+        "Zinc PCA"
+      ],
+      "skinFit": "Visible Pores, Tone Variation, Redness, Micro-Texture",
+      "howToUse": "Smooth 3 drops over T-zone and cheeks morning and night before creams.",
+      "price": ""
+    },
+    {
+      "id": "prod_skin_06",
+      "name": "Bio-Shield Invisible Mineral Fluid SPF 50+ (Zinc & Raspberry Seed)",
+      "brand": "Nexus Naturals",
+      "category": "100% Mineral UV & Blue Light Shield",
+      "routineStep": "Protect & Shield",
+      "keyIngredients": [
+        "Non-Nano Zinc Oxide (18%)",
+        "Red Raspberry Seed Oil",
+        "Green Tea Extract",
+        "Olive Squalane"
+      ],
+      "skinFit": "All Skin Types / Weightless Invisible Finish",
+      "howToUse": "Dispense two finger-lengths and apply evenly over face, neck, and ears as the crucial final morning step.",
+      "price": ""
+    },
+    {
+      "id": "prod_skin_07",
+      "name": "Bio-Regenerative Ceramide & Squalane Barrier Recovery Balm",
+      "brand": "Nexus Naturals",
+      "category": "Physiological Lipid Barrier Restorer",
+      "routineStep": "Barrier Restoration",
+      "keyIngredients": [
+        "Ceramide Complex (NP/AP/EOP)",
+        "100% Olive Squalane",
+        "Colloidal Oatmeal",
+        "Raw Shea Butter"
+      ],
+      "skinFit": "Dryness, Compromised Barrier, Flakiness, Nighttime Moisture Seal",
+      "howToUse": "Warm a pea-to-nickel sized amount between fingertips and smooth over face and neck to seal restorative hydration.",
+      "price": ""
+    },
+    {
+      "id": "prod_skin_08",
+      "name": "Orbital Bio-Awaken Eye Hydrogel (Caffeine & Green Coffee Peptides)",
+      "brand": "Nexus Naturals",
+      "category": "Circulation & Shadow Awakening Eye Gel",
+      "routineStep": "Orbital Awakening",
+      "keyIngredients": [
+        "Green Coffee Seed Extract",
+        "Natural Caffeine",
+        "Quinoa Peptides",
+        "Organic Aloe Vera"
+      ],
+      "skinFit": "Under-Eye Shadows, Puffiness, Orbital Micro-Lines",
+      "howToUse": "Lightly tap a rice-grain droplet along the lower orbital bone with ring finger using outward micro-drainage pressure.",
+      "price": ""
+    },
+    {
+      "id": "prod_skin_09",
+      "name": "Wild Papaya & Hibiscus Enzymatic Renewal Resurfacing Polish",
+      "brand": "Nexus Naturals",
+      "category": "Gentle Plant Enzyme Renewal Mask",
+      "routineStep": "Weekly Renewal Treatment",
+      "keyIngredients": [
+        "Papaya Fruit Enzymes (Papain)",
+        "Wild Hibiscus Flower AHAs",
+        "Centella Asiatica",
+        "Jojoba Esters"
+      ],
+      "skinFit": "Dullness, Flaky Buildup, Tactile Roughness",
+      "howToUse": "Apply a thin layer to clean damp skin for 5-7 minutes once or twice weekly; rinse with cool water.",
+      "price": ""
+    }
+  ],
+  "analysisHistory": [],
+  "hairAnalysisHistory": [],
+  "dietaryPlans": [
+    {
+      "id": "diet_hydration_glow",
+      "goalKey": "hydration_glow",
+      "badge": "DEEP MOISTURE & LUMINOSITY",
+      "title": "Hydra-Luminance Botanical Protocol",
+      "subtitle": "Nourishes the intercellular lipid barrier, hydrates connective tissue, and ignites natural cosmetic radiance.",
+      "recommendedFor": [
+        "Dryness appearance",
+        "Dull or fatigued skin",
+        "Low hydration scores",
+        "Flaky micro-texture"
+      ],
+      "scores": {
+        "hydrationIndex": 95,
+        "collagenSynthesis": 88,
+        "follicleStrength": 82,
+        "antioxidantLoad": 92,
+        "healthyLipids": 94
+      },
+      "summary": "Crafted to hydrate the stratum corneum from the inside out. By infusing high-potency plant ALA omega-3s, silica-rich cucumbers, and electrolyte-dense hydration elixirs, this protocol locks water molecules into epidermal cell layers.",
+      "dailyMeals": [
+        {
+          "phase": "Morning Elixir",
+          "time": "7:15 AM",
+          "icon": "🍋",
+          "title": "Cellular Hydration & Chia Seed Quench",
+          "recipe": "12 oz warm spring water + juice of 1/2 organic lemon + 1 tbsp soaked chia seeds + pinch of Celtic sea salt.",
+          "nutrients": "Bio-available electrolytes, Vitamin C, soluble mucilage fibers.",
+          "benefit": "Rehydrates cells after overnight fasting and provides mucilage to soothe the mucosal barrier."
+        },
+        {
+          "phase": "Beauty Breakfast",
+          "time": "8:30 AM",
+          "icon": "🫐",
+          "title": "Wild Berry & Cold-Pressed Flax Collagen Bowl",
+          "recipe": "1 cup unsweetened coconut or almond kefir, 1/2 cup wild blueberries, 2 tbsp freshly ground flaxseed, 1 tbsp pumpkin seeds, Ceylon cinnamon.",
+          "nutrients": "ALA Omega-3 fatty acids, anthocyanins, probiotic lactobacilli.",
+          "benefit": "Supplies essential fatty acids for cell membrane pliability while antioxidant anthocyanins defend dermal fibers."
+        },
+        {
+          "phase": "Radiance Lunch",
+          "time": "1:00 PM",
+          "icon": "🥑",
+          "title": "Avocado, Wild Salmon & Cucumber Ribbon Medley",
+          "recipe": "Wild-caught sockeye salmon (or marinated organic tempeh), 1/2 ripe Haas avocado, ribboned Persian cucumbers, massaged dark baby kale, extra virgin olive oil vinaigrette.",
+          "nutrients": "Astaxanthin, Oleic acid, Silicon, Vitamin E.",
+          "benefit": "Astaxanthin and monounsaturated lipids deposit directly into the lipid bilayer, creating visible surface suppleness."
+        },
+        {
+          "phase": "Cellular Tea & Snack",
+          "time": "4:30 PM",
+          "icon": "🌺",
+          "title": "Hibiscus-Rosehip Tonic & Raw Walnuts",
+          "recipe": "Freshly steeped ruby Hibiscus & Rosehip infusion over ice or warm, paired with 6-8 raw sprouted walnuts.",
+          "nutrients": "Bioflavonoids, polyphenols, zinc, Vitamin C.",
+          "benefit": "Strengthens micro-capillary walls to combat blotchiness and maintain sustained daytime hydration."
+        },
+        {
+          "phase": "Nighttime Repair Dinner",
+          "time": "7:30 PM",
+          "icon": "🍠",
+          "title": "Roasted Sweet Potato & Shiitake Mushroom Broth Bowl",
+          "recipe": "Baked purple or jewel sweet potato, warm simmered shiitake and kombu mineral broth, steamed bok choy, sesame-crusted tofu or pasture-raised protein.",
+          "nutrients": "Beta-carotene, fungal beta-glucans, glycine, potassium.",
+          "benefit": "Beta-carotene converts safely into intracellular retinyl esters to support smooth cell turnover while sleeping."
+        }
+      ],
+      "superfoods": [
+        {
+          "name": "Haas Avocado & Extra Virgin Olive Oil",
+          "origin": "100% Pure Plant Lipids",
+          "role": "Lipid Bilayer Cushioning",
+          "dose": "1/2 avocado or 1-2 tbsp cold-pressed oil daily",
+          "why": "Loaded with oleic fatty acid and vitamin E that nourish the epidermal moisture barrier."
+        },
+        {
+          "name": "Wild Blueberries & Blackcurrants",
+          "origin": "Sub-Arctic Wild Botanicals",
+          "role": "Micro-Vascular Radiance",
+          "dose": "1/2 cup fresh or frozen daily",
+          "why": "Nature’s most concentrated anthocyanins, defending against UV-induced oxidative micro-stress."
+        },
+        {
+          "name": "Cold-Pressed Chia & Flax Seeds",
+          "origin": "Pure Omega-3 Botanical Seeds",
+          "role": "Internal Barrier Sealing",
+          "dose": "2 tablespoons ground daily",
+          "why": "Plant ALA essential fatty acids reduce trans-epidermal water loss and calm flakiness."
+        },
+        {
+          "name": "Persian Cucumbers & Celery",
+          "origin": "Silica & Mineral Hydration",
+          "dose": "1-2 whole fresh daily",
+          "why": "Structured cellular water rich in trace silica, promoting plump epidermal light-reflection."
+        }
+      ],
+      "foodsToEmphasize": [
+        "Wild-caught small oily fish or algae oil",
+        "Hydrating produce (cucumber, celery, watermelon, zucchini)",
+        "Raw sprouted seeds (chia, flax, hemp, pumpkin)",
+        "Cultured probiotic foods (coconut kefir, mild sauerkraut)",
+        "Pure herbal infusions (hibiscus, rosehip, white tea)"
+      ],
+      "foodsToModerate": [
+        "Refined white sugar & high-fructose corn syrups (induces glycation)",
+        "Excess sodium from processed packaged foods (causes puffiness)",
+        "Industrial refined seed oils (corn, canola, soybean)",
+        "Dehydrating excessive alcohol & sweetened carbonated sodas"
+      ],
+      "herbalInfusions": [
+        {
+          "name": "Ruby Hibiscus Glow Infusion",
+          "herbs": "Hibiscus calyces, Rosehips, Orange peel",
+          "timing": "Afternoon radiance boost"
+        },
+        {
+          "name": "Botanical Cucumber & Mint Cooler",
+          "herbs": "Fresh cucumber slices, Spearmint leaves, Lime",
+          "timing": "Throughout the day for electrolyte hydration"
+        }
+      ]
+    },
+    {
+      "id": "diet_hair_density_strength",
+      "goalKey": "hair_density_strength",
+      "badge": "FOLLICLE VITALITY & KERATIN FORTE",
+      "title": "Follicular Density & Botanical Keratin Protocol",
+      "subtitle": "Supplies sulfur amino acids, bioavailable silica, biotin, and micro-nutrients to support dense, lustrous hair shafts.",
+      "recommendedFor": [
+        "Hair thinning appearance",
+        "Brittle or snapping strands",
+        "Sluggish root growth",
+        "High porosity cuticles"
+      ],
+      "scores": {
+        "hydrationIndex": 84,
+        "collagenSynthesis": 92,
+        "follicleStrength": 98,
+        "antioxidantLoad": 90,
+        "healthyLipids": 88
+      },
+      "summary": "A targeted nutritional plan designed for high strand tensile strength and active root stimulation. Rich in zinc, plant ferritin, cysteine precursors, and Ayurvedic amla, this protocol feeds the follicular papilla with prime building blocks.",
+      "dailyMeals": [
+        {
+          "phase": "Morning Tonic",
+          "time": "7:15 AM",
+          "icon": "🌿",
+          "title": "Amla & Organic Rosemary Follicle Tonic",
+          "recipe": "1 cup warm filtered water + 1 tsp Organic Indian Amla powder (Indian Gooseberry) + 1 tsp raw wild clover honey + squeeze of fresh lime.",
+          "nutrients": "Natural Vitamin C, gallic acid, bio-tannins.",
+          "benefit": "Vitamin C is required for collagen production surrounding the hair follicle bulb, while tannins preserve vibrant strand pigmentation."
+        },
+        {
+          "phase": "Keratin Breakfast",
+          "time": "8:30 AM",
+          "icon": "🥚",
+          "title": "Pasture-Raised Eggs or Sprouted Lentil Scramble",
+          "recipe": "2 pasture-raised eggs (or 1 cup sprouted mung beans/lentils) scrambled with baby spinach, chopped pumpkin seeds, nutritional yeast, and turmeric.",
+          "nutrients": "Bio-available Biotin, L-Cysteine, Choline, Zinc.",
+          "benefit": "Supplies sulfur-bearing amino acids that form the fundamental disulfide bonds of the keratin hair strand."
+        },
+        {
+          "phase": "Density Lunch",
+          "time": "1:00 PM",
+          "icon": "🥗",
+          "title": "Iron-Rich Quinoa, Black Sesame & Dark Green Salad",
+          "recipe": "Cooked tri-color quinoa, baby arugula, watercress, steamed edamame, 1 tbsp toasted black sesame seeds, lemon-tahini dressing.",
+          "nutrients": "Non-heme iron, copper, plant protein, lignans.",
+          "benefit": "Copper is crucial for enzymatic melanin production in hair follicles, while iron ensures healthy cellular oxygen delivery."
+        },
+        {
+          "phase": "Follicle Tea & Snack",
+          "time": "4:30 PM",
+          "icon": "🫖",
+          "title": "Rosemary-Horsetail Herbal Brew & Brazil Nuts",
+          "recipe": "Brew of dried Rosemary leaf and Horsetail (natural plant silica source), paired with 2 selenium-rich Brazil nuts and raw almonds.",
+          "nutrients": "Plant silica, Selenium, Vitamin E.",
+          "benefit": "Horsetail silica improves strand elasticity and shine, while selenium supports clean scalp enzymatic balance."
+        },
+        {
+          "phase": "Nighttime Root Repair Dinner",
+          "time": "7:30 PM",
+          "icon": "🍲",
+          "title": "Hearty Lentil & Bone Broth (or Shiitake Mineral) Stew",
+          "recipe": "Slow-simmered French green lentils, grass-fed bone broth (or rich shiitake/kombu broth for vegans), carrots, kale, and toasted pumpkin seed garnish.",
+          "nutrients": "Zinc, glycine, proline, folate, B-complex vitamins.",
+          "benefit": "Zinc supports hair tissue growth and repair while keeping the sebaceous glands around the follicles working optimally."
+        }
+      ],
+      "superfoods": [
+        {
+          "name": "Organic Amla Powder",
+          "origin": "Traditional Ayurvedic Fruit",
+          "role": "Root Cortex Antioxidant",
+          "dose": "1 teaspoon daily in tea or smoothies",
+          "why": "20x the Vitamin C of oranges; fortifies follicular anchors and safeguards against oxidative strand shedding."
+        },
+        {
+          "name": "Raw Heirloom Pumpkin Seeds",
+          "origin": "Bioavailable Mineral Seeds",
+          "role": "Zinc & 5-Alpha Reductase Support",
+          "dose": "2-3 tablespoons daily",
+          "why": "Concentrated natural zinc and phytosterols linked in herbal nutrition with optimal scalp follicle environment."
+        },
+        {
+          "name": "Toasted Black Sesame Seeds",
+          "origin": "Traditional Asian Hair Tonic Seed",
+          "role": "Melanin & Mineral Fortifier",
+          "dose": "1 tablespoon daily on meals",
+          "why": "Loaded with plant calcium, copper, and sesamin to enhance glossy darkness and tensile resilience."
+        },
+        {
+          "name": "Wild Horsetail & Bamboo Silica Tea",
+          "origin": "Botanical Mineral Herbs",
+          "role": "Keratin Matrix Cross-Linking",
+          "dose": "1 cup herbal infusion daily",
+          "why": "One of the richest natural sources of bioactive silicon, increasing hair tensile strength and resistance to breakage."
+        }
+      ],
+      "foodsToEmphasize": [
+        "Zinc-dense seeds (pumpkin, sesame, hemp)",
+        "Sulfur-rich foods (eggs, broccoli, onions, garlic, lentils)",
+        "Dark leafy greens (spinach, arugula, watercress, Swiss chard)",
+        "Healthy proteins with complete amino acid profiles",
+        "Ayurvedic Amla & Rosemary infusions"
+      ],
+      "foodsToModerate": [
+        "High-mercury predatory fish (swordfish, king mackerel)",
+        "Crash diets / severe caloric restriction (induces temporary shedding)",
+        "Refined white flours lacking B-vitamins",
+        "Excessive refined sugar"
+      ],
+      "herbalInfusions": [
+        {
+          "name": "Rosemary & Nettle Root Infusion",
+          "herbs": "Fresh/dried rosemary, Stinging nettle leaf, Peppermint",
+          "timing": "Morning root energy"
+        },
+        {
+          "name": "Horsetail & Bamboo Silica Brew",
+          "herbs": "Horsetail herb, Bamboo leaf, Lemon peel",
+          "timing": "Midday strand strength"
+        }
+      ]
+    },
+    {
+      "id": "diet_barrier_calm_redness",
+      "goalKey": "barrier_calm",
+      "badge": "ANTI-INFLAMMATORY & MICROBIOME CALM",
+      "title": "Bio-Adaptive Barrier & Anti-Redness Protocol",
+      "subtitle": "Calms superficial facial flushing, supports fragile micro-capillaries, and resets the gut-skin axis with bio-fermented botanicals.",
+      "recommendedFor": [
+        "Visible redness or blushing",
+        "Easily flushed cheeks",
+        "Skin sensitivity",
+        "Reactive barrier"
+      ],
+      "scores": {
+        "hydrationIndex": 90,
+        "collagenSynthesis": 86,
+        "follicleStrength": 80,
+        "antioxidantLoad": 96,
+        "healthyLipids": 92
+      },
+      "summary": "Focused on soothing systemic inflammatory pathways and quenching vascular reactivity. Packed with quercetin, bio-fermented foods, curcumin, and cooling botanicals, this menu brings comfort to easily flushed or stressed skin.",
+      "dailyMeals": [
+        {
+          "phase": "Morning Soothing Elixir",
+          "time": "7:15 AM",
+          "icon": "🍵",
+          "title": "Golden Turmeric & Aloe Soothing Tonic",
+          "recipe": "1 cup warm unsweetened coconut milk, 1/2 tsp organic turmeric root powder, pinch of black pepper, 2 tbsp pure Organic Aloe Vera inner-fillet juice.",
+          "nutrients": "Curcuminoids, piperine, acemannan polysaccharides.",
+          "benefit": "Curcumin gently downregulates inflammatory signals, while organic aloe delivers cooling polysaccharides to the gut-skin axis."
+        },
+        {
+          "phase": "Calming Breakfast",
+          "time": "8:30 AM",
+          "icon": "🥣",
+          "title": "Soothing Colloidal Oat & Chia Porridge",
+          "recipe": "Warm gluten-free rolled oats simmered with oat milk, ground chia seeds, topped with stewed sweet blueberries and a drizzle of raw manuka honey.",
+          "nutrients": "Beta-glucans, avenanthramides, polyphenols.",
+          "benefit": "Avenanthramides in whole oats are potent natural antioxidants that soothe systemic cutaneous redness from within."
+        },
+        {
+          "phase": "Anti-Redness Lunch",
+          "time": "1:00 PM",
+          "icon": "🥗",
+          "title": "Cooling Quercetin Power Salad with Wild Salmon",
+          "recipe": "Tender baby greens, thinly sliced crisp fennel, red onion slivers (high quercetin), cucumber, wild sockeye salmon or chickpeas, pumpkin seed oil dressing.",
+          "nutrients": "Quercetin, Omega-3s, Anethole, Vitamin K.",
+          "benefit": "Quercetin helps stabilize mast cells and capillary walls, preventing spontaneous superficial facial flushing."
+        },
+        {
+          "phase": "Microbiome Afternoon Snack",
+          "time": "4:30 PM",
+          "icon": "🫖",
+          "title": "Chamomile & Centella Asiatica Tea with Fermented Bites",
+          "recipe": "Steeped Roman Chamomile flower and Gotu Kola (Centella) herbal tea, paired with small portion of mild raw kimchi or fermented sauerkraut.",
+          "nutrients": "Apigenin, madecassoside precursors, live Lactobacillus strains.",
+          "benefit": "Apigenin promotes systemic calmness while fermented probiotics nurture the gut microbiome to reduce reactive skin flare-ups."
+        },
+        {
+          "phase": "Restorative Evening Dinner",
+          "time": "7:30 PM",
+          "icon": "🍲",
+          "title": "Gentle Poached White Fish or Tofu in Ginger-Vegetable Broth",
+          "recipe": "Wild cod, halibut, or organic silken tofu poached in a mild broth of fresh ginger, bok choy, zucchini, and shiitake mushrooms over steamed jasmine rice.",
+          "nutrients": "Gingerols, easily digestible complete proteins, potassium.",
+          "benefit": "Light and non-stimulating digestion prevents nighttime histamine release and supports cool, peaceful epidermal rest."
+        }
+      ],
+      "superfoods": [
+        {
+          "name": "Centella Asiatica (Gotu Kola) Tea",
+          "origin": "Traditional Asian Healing Botanical",
+          "role": "Vascular & Micro-Circulation Calmer",
+          "dose": "1-2 cups brewed tea daily",
+          "why": "Rich in triterpenoids that strengthen micro-vessel integrity and ease facial redness contrast."
+        },
+        {
+          "name": "Wild Blueberries & Sweet Apples (with skin)",
+          "origin": "Whole Fruit Quercetin Sources",
+          "role": "Natural Histamine Stabilizer",
+          "dose": "1 cup mixed daily",
+          "why": "Quercetin and anthocyanins reduce capillary fragility and temper flush reactions."
+        },
+        {
+          "name": "Organic Whole Aloe Vera Juice",
+          "origin": "Pure Plant Inner Fillet",
+          "role": "Gut-Skin Barrier Mucilage",
+          "dose": "2 tablespoons morning on empty stomach",
+          "why": "Acemannan soothes internal mucosal lining, mirroring topical barrier relief."
+        },
+        {
+          "name": "Cultured Probiotic Ferments (Kimchi/Kefir)",
+          "origin": "Live Bio-Ferment",
+          "role": "Microbiome Equilibrium",
+          "dose": "2-3 tablespoons daily with lunch",
+          "why": "Strengthens the gut wall, directly reducing downstream cutaneous inflammation."
+        }
+      ],
+      "foodsToEmphasize": [
+        "Cooling vegetables (cucumber, fennel, celery, zucchini)",
+        "Quercetin sources (red onions, capers, apples, berries)",
+        "Anti-inflammatory spices (turmeric, ginger, fresh herbs)",
+        "Live cultured foods (unpasteurized sauerkraut, coconut kefir)",
+        "Chamomile and Roman herbal brews"
+      ],
+      "foodsToModerate": [
+        "Excessively spicy chili peppers / capsaicin (triggers immediate flushing)",
+        "Very hot scalding beverages (aggravates vascular dilation)",
+        "Aged cheeses and high-histamine processed meats",
+        "Red wine and alcohol (causes facial capillary flush)"
+      ],
+      "herbalInfusions": [
+        {
+          "name": "Gotu Kola & Chamomile Cloud Tea",
+          "herbs": "Centella Asiatica, Roman Chamomile, Lemon balm",
+          "timing": "Late afternoon decompression"
+        },
+        {
+          "name": "Cooling Fennel & Peppermint Elixir",
+          "herbs": "Crushed fennel seeds, Peppermint, Licorice root",
+          "timing": "Post-lunch digestion soothing"
+        }
+      ]
+    },
+    {
+      "id": "diet_sebum_clarity_pores",
+      "goalKey": "sebum_clarity",
+      "badge": "SEBUM HARMONY & CLEAR COMPLEXION",
+      "title": "Sebum Equilibrium & Cellular Clarity Protocol",
+      "subtitle": "Balances follicular sebum viscosity, reduces oxidative clogging of pores, and promotes smooth skin cell shedding.",
+      "recommendedFor": [
+        "Visible oiliness / shine in T-zone",
+        "Prominent pore appearance",
+        "Congestion tendency",
+        "Uneven texture"
+      ],
+      "scores": {
+        "hydrationIndex": 86,
+        "collagenSynthesis": 89,
+        "follicleStrength": 85,
+        "antioxidantLoad": 95,
+        "healthyLipids": 84
+      },
+      "summary": "A clean, low-glycemic Mediterranean-inspired protocol. By stabilizing blood sugar and providing bio-available zinc, epigallocatechin gallate (EGCG), and Vitamin A precursors, it helps sebum flow cleanly without oxidizing inside pores.",
+      "dailyMeals": [
+        {
+          "phase": "Morning Detox Elixir",
+          "time": "7:15 AM",
+          "icon": "🍵",
+          "title": "Ceremonial Matcha & Lemon Chlorophyll Water",
+          "recipe": "1 bowl ceremonial Japanese matcha whisked with warm 175°F spring water + tall glass of filtered water with fresh lime and 5 drops liquid chlorophyll.",
+          "nutrients": "EGCG catechins, L-theanine, plant chlorophyll.",
+          "benefit": "EGCG is scientifically demonstrated to help regulate sebaceous gland activity and inhibit lipid peroxidation."
+        },
+        {
+          "phase": "Clarity Breakfast",
+          "time": "8:30 AM",
+          "icon": "🥑",
+          "title": "Low-Glycemic Avocado, Sprouts & Seed Toast",
+          "recipe": "1 slice sprouted whole-grain or sourdough bread, 1/3 smashed avocado, broccoli sprouts, sprinkle of hemp hearts and sumac spice.",
+          "nutrients": "Sulforaphane, monounsaturated fats, fiber, low GI complex carbs.",
+          "benefit": "Broccoli sprouts contain sulforaphane, which activates phase II detoxification enzymes and avoids insulin spikes that drive sebum surges."
+        },
+        {
+          "phase": "Pore Refinement Lunch",
+          "time": "1:00 PM",
+          "icon": "🥗",
+          "title": "Rainbow Cruciferous Bowl with Lemon-Herb Grilled Chicken or Tempeh",
+          "recipe": "Chopped kale, purple cabbage, shaved Brussels sprouts, roasted chickpeas, organic pasture chicken or tempeh, apple cider vinegar & tahini dressing.",
+          "nutrients": "Diindolylmethane (DIM), dietary fiber, bio-zinc, Vitamin C.",
+          "benefit": "Cruciferous vegetables support healthy hormone metabolite elimination, preventing excess sebum congestion."
+        },
+        {
+          "phase": "Afternoon Clarity Snack",
+          "time": "4:30 PM",
+          "icon": "🥕",
+          "title": "Crunchy Beta-Carotene Dippers with Pumpkin Seed Pesto",
+          "recipe": "Crisp organic carrot batons, rainbow bell pepper slices, and cucumber sticks dipped into home-blended pumpkin seed and basil pesto.",
+          "nutrients": "Beta-carotene, zinc, chlorophyll, polyunsaturated fatty acids.",
+          "benefit": "Beta-carotene ensures proper follicular keratinocyte shedding, preventing cells from sticking together and plugging pores."
+        },
+        {
+          "phase": "Evening Light Dinner",
+          "time": "7:30 PM",
+          "icon": "🍲",
+          "title": "Steamed Lemon-Herb Cod & Sautéed Mediterranean Greens",
+          "recipe": "Wild Atlantic cod fillet baked with oregano, garlic, and kalamata olives, served over garlic sautéed Swiss chard and braised French green lentils.",
+          "nutrients": "Lean protein, prebiotic fibers, allicin, selenium.",
+          "benefit": "Light evening fuel keeps nighttime insulin rock-bottom, allowing the skin to repair and de-congest naturally."
+        }
+      ],
+      "superfoods": [
+        {
+          "name": "Ceremonial Matcha Green Tea",
+          "origin": "Japanese Shade-Grown Camellia Sinensis",
+          "role": "Sebum Production Normalizer",
+          "dose": "1-2 bowls daily (morning/midday)",
+          "why": "Loaded with EGCG, which helps reduce excessive sebum and guards against squalene oxidation in pores."
+        },
+        {
+          "name": "Broccoli Sprouts & Microgreens",
+          "origin": "Concentrated Brassica Sprouts",
+          "role": "Sulforaphane Detox Activator",
+          "dose": "1/4 cup daily on meals",
+          "why": "50-100x more glucoraphanin than mature broccoli, assisting cellular defense and clear skin harmony."
+        },
+        {
+          "name": "Sprouted Raw Pumpkin Seeds",
+          "origin": "Bioactive Mineral Seed",
+          "role": "Follicular Zinc Regulator",
+          "dose": "2 tablespoons daily",
+          "why": "Essential zinc cofactor needed to regulate sebocyte signaling and accelerate tissue recovery."
+        },
+        {
+          "name": "Organic Raw Apple Cider Vinegar (with mother)",
+          "origin": "Natural Fermented Apple Acetic Acid",
+          "role": "Digestive Acidity & Glucose Blunting",
+          "dose": "1 tbsp in warm water before heavy meals",
+          "why": "Blunts post-meal glucose spikes, preventing downstream insulin surges that trigger oiliness."
+        }
+      ],
+      "foodsToEmphasize": [
+        "Low-glycemic whole foods (berries, legumes, leafy greens)",
+        "Zinc sources (pumpkin seeds, lentils, shellfish/hemp)",
+        "Cruciferous vegetables (cabbage, kale, broccoli, cauliflower)",
+        "Matcha and pure green teas",
+        "Sulfur-rich alliums (onions, leeks, garlic)"
+      ],
+      "foodsToModerate": [
+        "High-glycemic processed grains (white bagels, cereals, pastries)",
+        "Cow dairy products with whey protein / IGF-1 stimulants",
+        "Deep-fried foods & oxidized industrial frying oils",
+        "High-sugar snacks and artificial sweeteners"
+      ],
+      "herbalInfusions": [
+        {
+          "name": "Pure Sencha & Spearmint Tea",
+          "herbs": "Japanese Sencha green tea, Moroccan spearmint",
+          "timing": "Morning oil-control infusion"
+        },
+        {
+          "name": "Dandelion Root & Burdock Cleansing Brew",
+          "herbs": "Roasted dandelion root, Burdock root, Licorice",
+          "timing": "Afternoon liver & skin detox"
+        }
+      ]
+    },
+    {
+      "id": "diet_collagen_longevity",
+      "goalKey": "cellular_longevity",
+      "badge": "COLLAGEN SYNTHESIS & CELLULAR LONGEVITY",
+      "title": "Bio-Cellular Collagen & Longevity Protocol",
+      "subtitle": "Nourishes dermal fibroblasts, defends against collagen breakdown, and fuels youthful skin elasticity and bounce.",
+      "recommendedFor": [
+        "Fine micro-crepiness appearance",
+        "Loss of visible firmness",
+        "Environmental sun exposure history",
+        "Aging prevention"
+      ],
+      "scores": {
+        "hydrationIndex": 91,
+        "collagenSynthesis": 99,
+        "follicleStrength": 91,
+        "antioxidantLoad": 98,
+        "healthyLipids": 90
+      },
+      "summary": "A powerhouse longevity menu stacked with Vitamin C bioflavonoids, collagen precursor amino acids (glycine, proline, hydroxyproline), and resveratrol. Protects the dermal matrix from matrix metalloproteinases (MMPs).",
+      "dailyMeals": [
+        {
+          "phase": "Morning Longevity Elixir",
+          "time": "7:15 AM",
+          "icon": "🍊",
+          "title": "Citrus, Camu Camu & Pomegranate Rejuvenation Shot",
+          "recipe": "2 oz freshly squeezed organic ruby red grapefruit juice, 1/2 tsp Camu Camu berry powder, 1 oz pure pomegranate juice, splash of spring water.",
+          "nutrients": "Natural bioavailable Vitamin C, ellagic acid, punicalagins.",
+          "benefit": "Vitamin C is the irreplaceable cofactor for lysyl and prolyl hydroxylase enzymes, without which new collagen cannot cross-link."
+        },
+        {
+          "phase": "Elasticity Breakfast",
+          "time": "8:30 AM",
+          "icon": "🥣",
+          "title": "Chia-Hemp Collagen Seed Pudding with Stewed Blackberries",
+          "recipe": "Overnight soaked chia and shelled hemp hearts in unsweetened almond milk, topped with warm stewed wild blackberries, crushed walnuts, and cacao nibs.",
+          "nutrients": "Glycine precursors, plant protein, flavan-3-ols, resveratrol.",
+          "benefit": "Dark berry flavonoids protect existing elastic fibers from collagenase breakdown while cacao flavanols boost cutaneous blood flow."
+        },
+        {
+          "phase": "Dermal Firmness Lunch",
+          "time": "1:00 PM",
+          "icon": "🥗",
+          "title": "Wild Salmon (or Lentil-Walnut) Longevity Salad with Olive Squalane",
+          "recipe": "Wild Alaskan sockeye salmon over mixed greens, roasted sweet peppers, artichoke hearts, capers, raw olive oil dressing, and toasted pine nuts.",
+          "nutrients": "Astaxanthin, carotenes, selenium, hydroxytyrosol.",
+          "benefit": "Potent carotenoids and hydroxytyrosol accumulate in the dermis, acting as internal solar shields to preserve elastic architecture."
+        },
+        {
+          "phase": "Polyphenol Afternoon Snack",
+          "time": "4:30 PM",
+          "icon": "🍫",
+          "title": "Dark Raw Cacao & Rosemary Tea with Almonds",
+          "recipe": "1 square 85%+ stone-ground dark chocolate + warm steeped rosemary and green rooibos tea + small handful of raw Marcona almonds.",
+          "nutrients": "Epicatechin, aspalathin, Vitamin E, copper.",
+          "benefit": "Increases dermal micro-circulation and skin oxygen saturation for a natural flush of cosmetic vitality."
+        },
+        {
+          "phase": "Overnight Matrix Repair Dinner",
+          "time": "7:30 PM",
+          "icon": "🍲",
+          "title": "Slow-Simmered Bone Broth or Tremella Mushroom Collagen Stew",
+          "recipe": "Simmered pasture-raised bone broth (or vegan Tremella ‘Snow Mushroom’ broth), tender shredded roots, roasted carrots, garlic, and wild herbs.",
+          "nutrients": "Bioactive collagen peptides, hyaluronic acid equivalents, zinc.",
+          "benefit": "Provides natural peptides and hyaluronic equivalents to replenish the dermal extracellular matrix throughout deep sleep."
+        }
+      ],
+      "superfoods": [
+        {
+          "name": "Tremella Fuciformis (Snow Mushroom)",
+          "origin": "Traditional Asian Longevity Mushroom",
+          "role": "Botanical Hyaluronic Moisture Lock",
+          "dose": "1 tsp extract powder daily",
+          "why": "Holds 500x its weight in water with smaller particle size than topical hyaluronic acid, hydrating dermal layers deeply."
+        },
+        {
+          "name": "Camu Camu & Wild Rosehip Powder",
+          "origin": "Amazonian / Alpine Botanicals",
+          "role": "Mega-Concentrated Vitamin C Co-Factor",
+          "dose": "1/2 teaspoon daily",
+          "why": "Contains 30-50x more Vitamin C per gram than oranges, crucial for collagen helix stability."
+        },
+        {
+          "name": "Pure Pomegranate Arils & Juice",
+          "origin": "Ancient Mediterranean Fruit",
+          "role": "Ellagic Acid Collagen Guardian",
+          "dose": "1/2 cup arils or 2 oz pure juice daily",
+          "why": "Rich in punicalagins and ellagic acid, proven to inhibit collagenase and elastase enzymes."
+        },
+        {
+          "name": "85%+ Raw Stone-Ground Cacao",
+          "origin": "Cold-Processed Cacao Beans",
+          "role": "Micro-Vascular Dermal Flow",
+          "dose": "20-30g daily",
+          "why": "Flavanols promote healthy nitric oxide synthesis, enhancing blood and nutrient delivery to the skin surface."
+        }
+      ],
+      "foodsToEmphasize": [
+        "Collagen precursors (slow-cooked bone broths, Tremella mushrooms, glycine sources)",
+        "Deeply pigmented antioxidant berries and pomegranate",
+        "Wild cold-water fatty fish (salmon, sardines, mackerel)",
+        "Dark raw cacao and green rooibos tea",
+        "Vitamin C-rich botanicals (bell peppers, citrus, kiwi, camu camu)"
+      ],
+      "foodsToModerate": [
+        "Charred / burnt meats containing advanced glycation end-products (AGEs)",
+        "Refined sugars (cross-links and stiffens dermal collagen fibers)",
+        "Excessive dehydrating caffeine / energy drinks",
+        "Industrial trans-fats and hydrogenated vegetable fats"
+      ],
+      "herbalInfusions": [
+        {
+          "name": "Green Rooibos & Pomegranate Longevity Elixir",
+          "herbs": "Green Rooibos, Dried pomegranate peel, Hibiscus",
+          "timing": "Midday antioxidant surge"
+        },
+        {
+          "name": "Tremella & Reishi Overnight Rejuvenator",
+          "herbs": "Tremella mushroom, Red Reishi, Cinnamon bark",
+          "timing": "Evening restorative brew"
+        }
+      ]
+    }
+  ],
+  "proposedRoutines": {
+    "hydration_barrier": {
+      "id": "routine_hydration_barrier",
+      "name": "Deep Cellular Hydration & Barrier Reinforcement Protocol",
+      "focus": "Dehydration, visible fine dry lines, and lipid barrier depletion",
+      "recommendedDietId": "diet_skin_barrier_glow",
+      "matchedProducts": [
+        "prod_skin_03",
+        "prod_skin_04",
+        "prod_skin_07",
+        "prod_skin_06"
+      ],
+      "morningRoutine": [
+        {
+          "step": 1,
+          "category": "Gentle Cleanser",
+          "title": "Purify",
+          "productId": "prod_skin_03",
+          "name": "Clarifying Botanical Amino Gel Cleanser",
+          "instruction": "Massage with lukewarm water for 45 seconds to refresh your complexion without stripping natural lipids."
+        },
+        {
+          "step": 2,
+          "category": "Hydrating Essence",
+          "title": "Hydrate & Prep",
+          "productId": "prod_skin_04",
+          "name": "Cellular Hydration Micro-Essence (Tremella & Bio-Hyaluronic Dew)",
+          "instruction": "Pat gently onto damp skin to flood skin layers with multi-molecular hyaluronic acid."
+        },
+        {
+          "step": 3,
+          "category": "Targeted Serum",
+          "title": "Target & Refine",
+          "productId": "prod_skin_05",
+          "name": "Pore Refine & Radiance Phyto-Serum (5% Niacinamide + Cica)",
+          "instruction": "Press 3 drops into T-zone and areas with tone variation."
+        },
+        {
+          "step": 4,
+          "category": "Mineral SPF 50+",
+          "title": "Protect & Shield",
+          "productId": "prod_skin_06",
+          "name": "Bio-Shield Invisible Mineral Fluid SPF 50+ (Zinc & Raspberry Seed)",
+          "instruction": "Apply two finger-lengths as the crucial final shield against UV-induced premature skin changes."
+        }
+      ],
+      "eveningRoutine": [
+        {
+          "step": 1,
+          "category": "Gentle Cleanser",
+          "title": "Double Cleanse",
+          "productId": "prod_skin_03",
+          "name": "Clarifying Botanical Amino Gel Cleanser",
+          "instruction": "Dissolve daily sunscreen and environmental airborne particulates gently."
+        },
+        {
+          "step": 2,
+          "category": "Eye Hydrogel",
+          "title": "Orbital Awakening",
+          "productId": "prod_skin_08",
+          "name": "Orbital Bio-Awaken Eye Hydrogel (Caffeine & Green Coffee Peptides)",
+          "instruction": "Tap gently along the orbital bone using your ring finger to soothe under-eye shadows."
+        },
+        {
+          "step": 3,
+          "category": "Rich Barrier Cream",
+          "title": "Barrier Restoration",
+          "productId": "prod_skin_07",
+          "name": "Bio-Regenerative Ceramide & Squalane Barrier Recovery Balm",
+          "instruction": "Warm between fingertips and smooth across face and neck to seal in restorative nighttime hydration."
+        }
+      ],
+      "weeklyRoutine": [
+        {
+          "frequency": "1-2 times weekly",
+          "title": "Wild Papaya & Hibiscus Enzymatic Renewal Resurfacing Polish",
+          "productId": "prod_skin_09",
+          "description": "Dissolves dull surface buildup without abrasive scrubbing, restoring touchable smoothness."
+        },
+        {
+          "frequency": "2 times weekly",
+          "title": "Centella Asiatica & Colloidal Oat Deep Soothing Moisture Wrap",
+          "productId": "prod_skin_01",
+          "description": "Immerses skin in Centella Asiatica and Panthenol to calm visible redness and replenish moisture reserves."
+        }
+      ]
+    },
+    "sebum_clarifying": {
+      "id": "routine_sebum_clarifying",
+      "name": "Sebum Clarifying & Refined Pores Botanical Protocol",
+      "focus": "Excess surface shine, visible pore clusters, and imbalanced T-zone oiliness",
+      "recommendedDietId": "diet_sebum_clarifying",
+      "matchedProducts": [
+        "prod_skin_03",
+        "prod_skin_05",
+        "prod_skin_01",
+        "prod_skin_06"
+      ],
+      "morningRoutine": [
+        {
+          "step": 1,
+          "category": "Gentle Cleanser",
+          "title": "Clarify & Cleanse",
+          "productId": "prod_skin_03",
+          "name": "Clarifying Botanical Amino Gel Cleanser",
+          "instruction": "Lather with tepid water for 60 seconds focusing on forehead, nose, and chin."
+        },
+        {
+          "step": 2,
+          "category": "Pore Serum",
+          "title": "Regulate & Refine",
+          "productId": "prod_skin_05",
+          "name": "Pore Refine & Radiance Phyto-Serum (5% Niacinamide + Cica)",
+          "instruction": "Spread 3 drops over nose and medial cheeks to balance sebaceous shine."
+        },
+        {
+          "step": 3,
+          "category": "Light Emulsion",
+          "title": "Weightless Hydrate",
+          "productId": "prod_skin_01",
+          "name": "Centella Asiatica & Colloidal Oat Soothing Emulsion",
+          "instruction": "Smooth featherlight layer to maintain water-oil barrier equilibrium without pore clogging."
+        },
+        {
+          "step": 4,
+          "category": "Mineral SPF 50+",
+          "title": "Matte Shield",
+          "productId": "prod_skin_06",
+          "name": "Bio-Shield Invisible Mineral Fluid SPF 50+",
+          "instruction": "Shields skin with invisible zinc oxide without adding greasiness."
+        }
+      ],
+      "eveningRoutine": [
+        {
+          "step": 1,
+          "category": "Botanical Cleanser",
+          "title": "Deep Pore Cleanse",
+          "productId": "prod_skin_03",
+          "name": "Clarifying Botanical Amino Gel Cleanser",
+          "instruction": "Wash away daytime airborne pollutants and excess sebum thoroughly."
+        },
+        {
+          "step": 2,
+          "category": "Balancing Drops",
+          "title": "Biomimetic Lipid Balancing",
+          "productId": "prod_skin_02",
+          "name": "Cold-Pressed Rosehip & Jojoba Golden Radiance Oil",
+          "instruction": "Warm 2 drops of golden jojoba; paradoxically signals sebocytes to moderate sebum production."
+        },
+        {
+          "step": 3,
+          "category": "Soothing Barrier",
+          "title": "Calmative Seal",
+          "productId": "prod_skin_01",
+          "name": "Centella Asiatica & Colloidal Oat Soothing Emulsion",
+          "instruction": "Protects the moisture barrier against overnight transepidermal water loss."
+        }
+      ],
+      "weeklyRoutine": [
+        {
+          "frequency": "2 times weekly",
+          "title": "Wild Papaya & Hibiscus Enzymatic Renewal Resurfacing Polish",
+          "productId": "prod_skin_09",
+          "description": "Enzymatically unplugs follicular debris without physical abrasion."
+        }
+      ]
+    },
+    "redness_calming": {
+      "id": "routine_redness_calming",
+      "name": "Cica Botanical Calming & Reactive Barrier Rescue Protocol",
+      "focus": "Visible dermal flushing, sensitivity, and fragile vascular micro-circulation",
+      "recommendedDietId": "diet_antioxidant_antiinflammatory",
+      "matchedProducts": [
+        "prod_skin_03",
+        "prod_skin_04",
+        "prod_skin_01",
+        "prod_skin_06"
+      ],
+      "morningRoutine": [
+        {
+          "step": 1,
+          "category": "Ultra-Gentle Cleanser",
+          "title": "Gentle Rinse",
+          "productId": "prod_skin_03",
+          "name": "Clarifying Botanical Amino Gel Cleanser",
+          "instruction": "Rinse with cool-to-lukewarm water; pat skin dry with a soft clean towel."
+        },
+        {
+          "step": 2,
+          "category": "Calming Essence",
+          "title": "Quench & Comfort",
+          "productId": "prod_skin_04",
+          "name": "Cellular Hydration Micro-Essence",
+          "instruction": "Flood sensitized cells with cooling Tremella snow mushroom and aloe water."
+        },
+        {
+          "step": 3,
+          "category": "Anti-Redness Emulsion",
+          "title": "Soothe & Calm",
+          "productId": "prod_skin_01",
+          "name": "Centella Asiatica & Colloidal Oat Soothing Emulsion",
+          "instruction": "Smooth madecassoside and oat beta-glucan across cheeks to alleviate cosmetic flush."
+        },
+        {
+          "step": 4,
+          "category": "Physical Mineral SPF",
+          "title": "Physical Mineral Shield",
+          "productId": "prod_skin_06",
+          "name": "Bio-Shield Invisible Mineral Fluid SPF 50+",
+          "instruction": "Mineral non-nano zinc oxide deflects UV rays without generating chemical heat in fragile skin."
+        }
+      ],
+      "eveningRoutine": [
+        {
+          "step": 1,
+          "category": "Gentle Cleanse",
+          "title": "Purify",
+          "productId": "prod_skin_03",
+          "name": "Clarifying Botanical Amino Gel Cleanser",
+          "instruction": "Gently dissolve daytime debris with zero friction."
+        },
+        {
+          "step": 2,
+          "category": "Barrier Cream",
+          "title": "Overnight Recovery",
+          "productId": "prod_skin_07",
+          "name": "Bio-Regenerative Ceramide & Squalane Barrier Recovery Balm",
+          "instruction": "Envelop sensitized skin in soothing ceramides and raw shea to rebuild lipid integrity."
+        }
+      ],
+      "weeklyRoutine": [
+        {
+          "frequency": "3 times weekly",
+          "title": "Centella Asiatica & Colloidal Oat Soothing Mask Wrap",
+          "productId": "prod_skin_01",
+          "description": "Leave-on soothing layer to cool heated facial zones."
+        }
+      ]
+    },
+    "collagen_longevity": {
+      "id": "routine_collagen_longevity",
+      "name": "Bio-Cellular Collagen Synthesis & Radiant Longevity Protocol",
+      "focus": "Fine micro-crepiness, loss of firmness, and environmental tone unevenness",
+      "recommendedDietId": "diet_collagen_longevity",
+      "matchedProducts": [
+        "prod_skin_04",
+        "prod_skin_05",
+        "prod_skin_02",
+        "prod_skin_07",
+        "prod_skin_06"
+      ],
+      "morningRoutine": [
+        {
+          "step": 1,
+          "category": "Gentle Cleanser",
+          "title": "Awaken",
+          "productId": "prod_skin_03",
+          "name": "Clarifying Botanical Amino Gel Cleanser",
+          "instruction": "Wash face gently with lukewarm water."
+        },
+        {
+          "step": 2,
+          "category": "Micro-Essence",
+          "title": "Hydrate & Plump",
+          "productId": "prod_skin_04",
+          "name": "Cellular Hydration Micro-Essence",
+          "instruction": "Flood skin with bio-hyaluronic dew for visible bounce."
+        },
+        {
+          "step": 3,
+          "category": "Peptide Serum",
+          "title": "Firm & Brighten",
+          "productId": "prod_skin_05",
+          "name": "Pore Refine & Radiance Phyto-Serum (5% Niacinamide + Cica)",
+          "instruction": "Support epidermal turnover and clarify sun spots."
+        },
+        {
+          "step": 4,
+          "category": "Mineral SPF 50+",
+          "title": "Longevity UV Shield",
+          "productId": "prod_skin_06",
+          "name": "Bio-Shield Invisible Mineral Fluid SPF 50+",
+          "instruction": "The ultimate protection against photo-induced collagen breakdown."
+        }
+      ],
+      "eveningRoutine": [
+        {
+          "step": 1,
+          "category": "Gentle Cleanse",
+          "title": "Purify",
+          "productId": "prod_skin_03",
+          "name": "Clarifying Botanical Amino Gel Cleanser",
+          "instruction": "Thorough evening cleanse."
+        },
+        {
+          "step": 2,
+          "category": "Orbital Awakening",
+          "title": "Orbital Firming",
+          "productId": "prod_skin_08",
+          "name": "Orbital Bio-Awaken Eye Hydrogel",
+          "instruction": "Re-energize lower orbital contours with green coffee peptides."
+        },
+        {
+          "step": 3,
+          "category": "Radiance Oil",
+          "title": "Antioxidant Nectar",
+          "productId": "prod_skin_02",
+          "name": "Cold-Pressed Rosehip & Jojoba Golden Radiance Oil",
+          "instruction": "Infuse natural carotenoids and omegas to stimulate nocturnal cell renewal."
+        },
+        {
+          "step": 4,
+          "category": "Lipid Cream",
+          "title": "Deep Matrix Seal",
+          "productId": "prod_skin_07",
+          "name": "Bio-Regenerative Ceramide & Squalane Barrier Recovery Balm",
+          "instruction": "Lock in moisture reserves for smooth morning suppleness."
+        }
+      ],
+      "weeklyRoutine": [
+        {
+          "frequency": "2 times weekly",
+          "title": "Wild Papaya & Hibiscus Enzymatic Renewal Resurfacing Polish",
+          "productId": "prod_skin_09",
+          "description": "Reveals radiant new dermal surface cells without aggressive physical scrubs."
+        }
+      ]
+    },
+    "hair_follicle_density": {
+      "id": "routine_hair_follicle_density",
+      "name": "Ayurvedic Amla & Rosemary Hair Follicle Density Protocol",
+      "focus": "Strand thinning appearance, sluggish root circulation, and cuticle luster",
+      "recommendedDietId": "diet_hair_follicle_vitality",
+      "matchedProducts": [
+        "prod_hair_01",
+        "prod_hair_04",
+        "prod_hair_02",
+        "prod_hair_03"
+      ],
+      "washDayRoutine": [
+        {
+          "step": 1,
+          "category": "Scalp Pre-Wash Treatment",
+          "title": "Pre-Wash Herbal Scalp Oil Massage",
+          "productId": "prod_hair_01",
+          "product": "Ayurvedic Amla, Rosemary & Bhringraj Scalp Nectar",
+          "instruction": "Warm 2 droppers between fingers and massage into scalp partings for 3 minutes before washing to stimulate micro-circulation."
+        },
+        {
+          "step": 2,
+          "category": "Botanical Clarifying Rinse",
+          "title": "Gentle Botanical Scalp Cleanse",
+          "productId": "prod_hair_04",
+          "product": "Tea Tree & Aloe Vera Scalp Clarifying Elixir",
+          "instruction": "Apply directly to wet roots to dissolve sebum buildup without stripping natural lipids."
+        },
+        {
+          "step": 3,
+          "category": "Restorative Hair Mask",
+          "title": "Deep Plant Mask & Cuticle Bond Seal",
+          "productId": "prod_hair_02",
+          "product": "Fermented Rice Water & Hibiscus Curl Recovery Mask",
+          "instruction": "Rake through damp mid-lengths to ends; rinse with cool water after 10 minutes."
+        }
+      ],
+      "dailyCareRoutine": [
+        {
+          "step": 1,
+          "category": "Leave-In Scalp Tonic",
+          "title": "Nightly Scalp Vitality Drops",
+          "productId": "prod_hair_01",
+          "product": "Ayurvedic Amla, Rosemary & Bhringraj Scalp Nectar",
+          "instruction": "Dispense 1 dropper along crown and partings before bed; lightly press with pads of your fingers."
+        },
+        {
+          "step": 2,
+          "category": "Finishing Serum",
+          "title": "Daily Cuticle Sealant & Shine Drops",
+          "productId": "prod_hair_03",
+          "product": "Cold-Pressed Argan & Olive Squalane Silk Drops",
+          "instruction": "Smooth 2 drops over damp or dry ends to eliminate frizz and shield against atmospheric humidity."
+        }
+      ]
+    }
+  }
+}

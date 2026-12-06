@@ -7,29 +7,72 @@ import crypto from 'crypto';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PORT = process.env.PORT || 3000;
+const AUTH_SECRET = process.env.AUTH_SECRET || process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
 const SESSIONS = new Map();
 const REVOKED_TOKENS = new Set();
-const DB_PATHS = [
-  path.join(__dirname, 'data', 'database.json'),
-  path.join(__dirname, 'bbn-backend', 'data', 'database.json')
-];
+
+const DEFAULT_LOCAL_DB_PATH = path.join(__dirname, 'data', 'database.json');
+const LEGACY_BACKEND_DB_PATH = path.join(__dirname, 'bbn-backend', 'data', 'database.json');
+const CATALOG_SEED_PATH = path.join(__dirname, 'data', 'catalog.seed.json');
+
+function resolvePrimaryDbPath() {
+  if (process.env.DB_PATH && process.env.DB_PATH.trim()) {
+    return path.resolve(process.env.DB_PATH.trim());
+  }
+  if (process.env.DATA_DIR && process.env.DATA_DIR.trim()) {
+    return path.join(path.resolve(process.env.DATA_DIR.trim()), 'database.json');
+  }
+  if (process.env.RENDER && fs.existsSync('/var/data')) {
+    return '/var/data/database.json';
+  }
+  return DEFAULT_LOCAL_DB_PATH;
+}
+
+const PRIMARY_DB_PATH = resolvePrimaryDbPath();
+const USE_CUSTOM_DB_PATH = Boolean(
+  (process.env.DB_PATH && process.env.DB_PATH.trim()) ||
+  (process.env.DATA_DIR && process.env.DATA_DIR.trim()) ||
+  (process.env.RENDER && fs.existsSync('/var/data'))
+);
+
+function signTokenPayload(payloadB64) {
+  return crypto
+    .createHmac('sha256', AUTH_SECRET)
+    .update(payloadB64)
+    .digest('base64url');
+}
 
 function generateUserToken(userId) {
   const payload = `${userId}:${Date.now()}:${crypto.randomBytes(8).toString('hex')}`;
-  return 'tok_' + Buffer.from(payload).toString('base64url');
+  const payloadB64 = Buffer.from(payload, 'utf8').toString('base64url');
+  const signature = signTokenPayload(payloadB64);
+  return `tok_${payloadB64}.${signature}`;
 }
 
 function verifyUserToken(token, db) {
   if (!token || typeof token !== 'string') return null;
   const clean = token.replace(/^Bearer\s+/i, '').trim();
-  if (REVOKED_TOKENS.has(clean)) return null;
+  if (!clean || REVOKED_TOKENS.has(clean)) return null;
+
   if (SESSIONS.has(clean)) {
     const uid = SESSIONS.get(clean);
     return db.users.find(u => u.id === uid) || null;
   }
-  if (clean.startsWith('tok_')) {
+
+  if (clean.startsWith('tok_') && clean.includes('.')) {
     try {
-      const decoded = Buffer.from(clean.slice(4), 'base64url').toString('utf8');
+      const dotIdx = clean.indexOf('.');
+      const payloadB64 = clean.slice(4, dotIdx);
+      const signature = clean.slice(dotIdx + 1);
+      const expectedSig = signTokenPayload(payloadB64);
+
+      const sigBuf = Buffer.from(signature, 'utf8');
+      const expBuf = Buffer.from(expectedSig, 'utf8');
+      if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+        return null;
+      }
+
+      const decoded = Buffer.from(payloadB64, 'base64url').toString('utf8');
       const [uid] = decoded.split(':');
       if (uid) {
         const user = db.users.find(u => u.id === uid);
@@ -58,43 +101,186 @@ function getAuthenticatedUser(req, payload = {}) {
 function hashPassword(password) {
   return crypto
     .createHash('sha256')
-    .update(password, 'utf8')
+    .update(String(password), 'utf8')
     .digest('hex');
 }
 
-function getDatabase() {
-  for (const dbPath of DB_PATHS) {
-    if (fs.existsSync(dbPath)) {
-      try {
-        const data = fs.readFileSync(dbPath, 'utf-8');
-        const parsed = JSON.parse(data);
-        if (!parsed.hairAnalysisHistory) parsed.hairAnalysisHistory = [];
-        if (!parsed.dietaryPlans) parsed.dietaryPlans = [];
-        if (!parsed.proposedRoutines) parsed.proposedRoutines = {};
-        return parsed;
-      } catch (err) {
-        console.error('Error reading database from ' + dbPath + ':', err);
+function verifyPassword(plainPassword, storedHash) {
+  if (typeof plainPassword !== 'string' || !plainPassword || typeof storedHash !== 'string' || !storedHash) {
+    return false;
+  }
+  const inputHash = hashPassword(plainPassword).toLowerCase();
+  const normalizedStored = storedHash.trim().toLowerCase();
+  const a = Buffer.from(inputHash, 'utf8');
+  const b = Buffer.from(normalizedStored, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+function normalizeDbShape(parsed = {}) {
+  return {
+    users: Array.isArray(parsed.users) ? parsed.users : [],
+    ingredients: Array.isArray(parsed.ingredients) ? parsed.ingredients : [],
+    products: Array.isArray(parsed.products) ? parsed.products : [],
+    analysisHistory: Array.isArray(parsed.analysisHistory) ? parsed.analysisHistory : [],
+    hairAnalysisHistory: Array.isArray(parsed.hairAnalysisHistory) ? parsed.hairAnalysisHistory : [],
+    dietaryPlans: Array.isArray(parsed.dietaryPlans) ? parsed.dietaryPlans : [],
+    proposedRoutines: (parsed.proposedRoutines && typeof parsed.proposedRoutines === 'object') ? parsed.proposedRoutines : {}
+  };
+}
+
+function readJsonFileSafe(filePath) {
+  if (!filePath || !fs.existsSync(filePath)) return null;
+  try {
+    const raw = fs.readFileSync(filePath, 'utf-8');
+    if (!raw || !raw.trim()) return null;
+    return normalizeDbShape(JSON.parse(raw));
+  } catch (err) {
+    console.error('Error reading JSON from ' + filePath + ':', err.message);
+    return null;
+  }
+}
+
+function parseBootstrapUsersEnv() {
+  const rawEnv = (process.env.BOOTSTRAP_USERS_JSON || process.env.SEED_USERS_JSON || '').trim();
+  if (!rawEnv) return [];
+  try {
+    let jsonStr = rawEnv;
+    if (!jsonStr.startsWith('[') && !jsonStr.startsWith('{')) {
+      jsonStr = Buffer.from(rawEnv, 'base64').toString('utf8');
+    }
+    const parsed = JSON.parse(jsonStr);
+    const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.users) ? parsed.users : []);
+    return list.filter(u => u && typeof u.email === 'string' && u.email.trim());
+  } catch (err) {
+    console.error('Warning: Invalid BOOTSTRAP_USERS_JSON / SEED_USERS_JSON environment variable:', err.message);
+    return [];
+  }
+}
+
+function initializeDatabase() {
+  let db = readJsonFileSafe(PRIMARY_DB_PATH);
+  let source = 'existing';
+
+  if (!db) {
+    // Non-destructive migration from local/legacy paths if primary does not exist yet
+    const fallbackCandidates = USE_CUSTOM_DB_PATH
+      ? [DEFAULT_LOCAL_DB_PATH, LEGACY_BACKEND_DB_PATH]
+      : [LEGACY_BACKEND_DB_PATH];
+
+    for (const candidate of fallbackCandidates) {
+      const migrated = readJsonFileSafe(candidate);
+      if (migrated) {
+        db = migrated;
+        source = `migrated from ${candidate}`;
+        break;
       }
     }
   }
-  return { users: [], ingredients: [], products: [], analysisHistory: [], hairAnalysisHistory: [], dietaryPlans: [], proposedRoutines: {} };
+
+  if (!db) {
+    const seed = readJsonFileSafe(CATALOG_SEED_PATH);
+    db = seed || normalizeDbShape({});
+    source = seed ? 'catalog.seed.json' : 'empty-default';
+  } else {
+    // Non-destructively backfill catalog if empty while preserving all users and history
+    const seed = readJsonFileSafe(CATALOG_SEED_PATH);
+    if (seed) {
+      let catalogBackfilled = false;
+      if (db.ingredients.length === 0 && seed.ingredients.length > 0) {
+        db.ingredients = seed.ingredients;
+        catalogBackfilled = true;
+      }
+      if (db.products.length === 0 && seed.products.length > 0) {
+        db.products = seed.products;
+        catalogBackfilled = true;
+      }
+      if (db.dietaryPlans.length === 0 && seed.dietaryPlans.length > 0) {
+        db.dietaryPlans = seed.dietaryPlans;
+        catalogBackfilled = true;
+      }
+      if (Object.keys(db.proposedRoutines).length === 0 && Object.keys(seed.proposedRoutines).length > 0) {
+        db.proposedRoutines = seed.proposedRoutines;
+        catalogBackfilled = true;
+      }
+      if (catalogBackfilled) {
+        saveDatabase(db);
+      }
+    }
+  }
+
+  // Merge optional env-provided users non-destructively (never overwrite existing users)
+  const bootstrapUsers = parseBootstrapUsersEnv();
+  let addedBootstrapUsers = 0;
+  for (const bu of bootstrapUsers) {
+    const normalizedEmail = bu.email.trim().toLowerCase();
+    const exists = db.users.some(u => (u.email || '').trim().toLowerCase() === normalizedEmail);
+    if (!exists && (bu.passwordHash || bu.password)) {
+      db.users.push({
+        id: bu.id || ('usr_' + Date.now() + '_' + addedBootstrapUsers),
+        name: (bu.name || normalizedEmail.split('@')[0]).trim(),
+        email: normalizedEmail,
+        passwordHash: bu.passwordHash ? String(bu.passwordHash) : hashPassword(bu.password),
+        skinType: bu.skinType || 'Combination',
+        hairType: bu.hairType || 'Type 2 Wavy',
+        ...(bu.primaryGoal ? { primaryGoal: bu.primaryGoal } : {}),
+        ...(bu.sensitivityLevel ? { sensitivityLevel: bu.sensitivityLevel } : {}),
+        ...(bu.climate ? { climate: bu.climate } : {}),
+        createdAt: bu.createdAt || new Date().toISOString()
+      });
+      addedBootstrapUsers++;
+    }
+  }
+
+  if (!fs.existsSync(PRIMARY_DB_PATH) || addedBootstrapUsers > 0) {
+    saveDatabase(db);
+  }
+
+  console.log(`📦 Database initialized at ${PRIMARY_DB_PATH} (source: ${source}, users: ${db.users.length}, products: ${db.products.length}${addedBootstrapUsers > 0 ? `, bootstrapped: +${addedBootstrapUsers}` : ''})`);
+  if (process.env.RENDER && !USE_CUSTOM_DB_PATH) {
+    console.warn('⚠️  Running on Render without DB_PATH/DATA_DIR persistent disk. New registrations will be stored on ephemeral storage unless a Render Persistent Disk or BOOTSTRAP_USERS_JSON is configured.');
+  }
+  return db;
+}
+
+function getDatabase() {
+  const primary = readJsonFileSafe(PRIMARY_DB_PATH);
+  if (primary) return primary;
+
+  if (!USE_CUSTOM_DB_PATH) {
+    const legacy = readJsonFileSafe(LEGACY_BACKEND_DB_PATH);
+    if (legacy) return legacy;
+  }
+
+  return normalizeDbShape(readJsonFileSafe(CATALOG_SEED_PATH) || {});
 }
 
 function saveDatabase(db) {
   let saved = false;
-  const content = JSON.stringify(db, null, 2);
-  for (const dbPath of DB_PATHS) {
+  const content = JSON.stringify(normalizeDbShape(db), null, 2);
+
+  try {
+    const dir = path.dirname(PRIMARY_DB_PATH);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(PRIMARY_DB_PATH, content, 'utf-8');
+    saved = true;
+  } catch (err) {
+    console.error('Error saving database to ' + PRIMARY_DB_PATH + ':', err);
+  }
+
+  // Keep local legacy mirror in sync only when running locally and bbn-backend/data exists
+  if (!USE_CUSTOM_DB_PATH && fs.existsSync(path.dirname(LEGACY_BACKEND_DB_PATH))) {
     try {
-      const dir = path.dirname(dbPath);
-      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(dbPath, content, 'utf-8');
-      saved = true;
+      fs.writeFileSync(LEGACY_BACKEND_DB_PATH, content, 'utf-8');
     } catch (err) {
-      console.error('Error saving database to ' + dbPath + ':', err);
+      console.error('Error syncing legacy database mirror:', err);
     }
   }
+
   return saved;
 }
+
+initializeDatabase();
 
 // MIME types dictionary for static file serving
 const MIME_TYPES = {
@@ -916,7 +1102,7 @@ function generateAssistantReply(question, contextAnalysis = null) {
 const server = http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Auth-Token');
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
@@ -924,57 +1110,90 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  const reqUrl = new URL(req.url, `http://${req.headers.host}`);
+  const reqUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = reqUrl.pathname;
 
-  // Helper to parse JSON body
+  // Helper to parse JSON body safely across multi-byte UTF-8 chunks
   const parseJsonBody = (callback) => {
-  let body = '';
+    const chunks = [];
+    let totalBytes = 0;
+    let settled = false;
+    const MAX_BODY_BYTES = 15 * 1024 * 1024; // 15 MB for base64 selfie uploads
 
-  req.on('data', (chunk) => {
-    body += chunk.toString();
-  });
+    req.on('data', (chunk) => {
+      if (settled) return;
+      totalBytes += chunk.length;
+      if (totalBytes > MAX_BODY_BYTES) {
+        settled = true;
+        callback(new Error('Request payload too large'), null);
+        return;
+      }
+      chunks.push(chunk);
+    });
 
-  req.on('end', () => {
-    try {
-      const payload = body.trim()
-        ? JSON.parse(body)
-        : {};
+    req.on('end', () => {
+      if (settled) return;
+      settled = true;
+      try {
+        const body = Buffer.concat(chunks).toString('utf8');
+        const payload = body.trim() ? JSON.parse(body) : {};
+        callback(null, payload);
+      } catch (err) {
+        callback(err, null);
+      }
+    });
 
-      callback(null, payload);
-    } catch (err) {
+    req.on('error', (err) => {
+      if (settled) return;
+      settled = true;
       callback(err, null);
-    }
-  });
+    });
+  };
 
-  req.on('error', (err) => {
-    callback(err, null);
-  });
-};
+  // Health & DB readiness check (no PII exposed)
+  if (pathname === '/api/health' && req.method === 'GET') {
+    const db = getDatabase();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({
+      status: 'ok',
+      environment: process.env.RENDER ? 'render' : (process.env.NODE_ENV || 'local'),
+      storage: {
+        primaryDbPath: USE_CUSTOM_DB_PATH ? path.basename(PRIMARY_DB_PATH) : 'data/database.json',
+        persistentConfigured: USE_CUSTOM_DB_PATH,
+        dbFileExists: fs.existsSync(PRIMARY_DB_PATH)
+      },
+      counts: {
+        users: db.users.length,
+        products: db.products.length,
+        ingredients: db.ingredients.length,
+        dietaryPlans: db.dietaryPlans.length
+      }
+    }));
+    return;
+  }
 
   // ----------------------------------------------------
-  // AUTH ENDPOINTS: Register, Login, Me
+  // AUTH ENDPOINTS: Register, Login, Me, Logout
   // ----------------------------------------------------
   if (pathname === '/api/auth/register' && req.method === 'POST') {
     parseJsonBody((err, payload) => {
-      console.log('REGISTER REQUEST:', {
-  contentType: req.headers['content-type'],
-  parseError: err ? err.message : null,
-  payloadType: typeof payload
-});
       if (err) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ success: false, error: 'Invalid JSON payload' }));
       }
 
-      const { name, email, password, skinType, hairType } = payload;
-      if (!email || !password || !name) {
+      const name = typeof payload.name === 'string' ? payload.name.trim() : '';
+      const email = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '';
+      const password = typeof payload.password === 'string' ? payload.password : '';
+      const { skinType, hairType } = payload;
+
+      if (!name || !email || !password) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ success: false, error: 'Name, email, and password are required' }));
       }
 
       const db = getDatabase();
-      const existingUser = db.users.find(u => u.email.toLowerCase() === email.toLowerCase());
+      const existingUser = db.users.find(u => (u.email || '').trim().toLowerCase() === email);
       if (existingUser) {
         res.writeHead(409, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ success: false, error: 'An account with this email already exists' }));
@@ -983,7 +1202,7 @@ const server = http.createServer((req, res) => {
       const newUser = {
         id: 'usr_' + Date.now(),
         name,
-        email: email.toLowerCase(),
+        email,
         passwordHash: hashPassword(password),
         skinType: skinType || 'Combination',
         hairType: hairType || 'Wavy',
@@ -991,7 +1210,10 @@ const server = http.createServer((req, res) => {
       };
 
       db.users.push(newUser);
-      saveDatabase(db);
+      if (!saveDatabase(db)) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ success: false, error: 'Unable to persist user registration' }));
+      }
 
       const token = generateUserToken(newUser.id);
       SESSIONS.set(token, newUser.id);
@@ -1012,17 +1234,18 @@ const server = http.createServer((req, res) => {
         return res.end(JSON.stringify({ success: false, error: 'Invalid JSON' }));
       }
 
-      const { email, password } = payload;
-      const db = getDatabase();
-      const user = db.users.find(u => u.email.toLowerCase() === (email || '').toLowerCase());
+      const email = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '';
+      const password = typeof payload.password === 'string' ? payload.password : '';
 
-      if (!user) {
-        res.writeHead(401, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({ success: false, error: 'Invalid email or password' }));
+      if (!email || !password) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ success: false, error: 'Email and password are required' }));
       }
 
-      const inputHash = hashPassword(password);
-      if (user.passwordHash !== inputHash) {
+      const db = getDatabase();
+      const user = db.users.find(u => (u.email || '').trim().toLowerCase() === email);
+
+      if (!user || !verifyPassword(password, user.passwordHash)) {
         res.writeHead(401, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ success: false, error: 'Invalid email or password' }));
       }

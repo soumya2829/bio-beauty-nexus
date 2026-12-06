@@ -75,15 +75,18 @@ export const API = {
       const response = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ email: (email || '').trim(), password })
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
       if (response.ok && data.success) {
         localStorage.setItem(LOCAL_STORAGE_AUTH_KEY, JSON.stringify(data.user));
         if (data.token) localStorage.setItem(LOCAL_STORAGE_TOKEN_KEY, data.token);
         return { success: true, user: data.user, token: data.token };
       }
-      return { success: false, error: data.error || 'Login failed' };
+      return {
+        success: false,
+        error: data.error || (response.status >= 500 ? 'Server is starting up or temporarily unavailable. Please retry in a few seconds.' : 'Invalid email or password')
+      };
     } catch (e) {
       return {
         success: false,
@@ -94,18 +97,26 @@ export const API = {
 
   async register(userData) {
     try {
+      const payload = {
+        ...userData,
+        name: (userData?.name || '').trim(),
+        email: (userData?.email || '').trim()
+      };
       const response = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(userData)
+        body: JSON.stringify(payload)
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
       if (response.ok && data.success) {
         localStorage.setItem(LOCAL_STORAGE_AUTH_KEY, JSON.stringify(data.user));
         if (data.token) localStorage.setItem(LOCAL_STORAGE_TOKEN_KEY, data.token);
         return { success: true, user: data.user, token: data.token };
       }
-      return { success: false, error: data.error || 'Registration failed' };
+      return {
+        success: false,
+        error: data.error || (response.status >= 500 ? 'Server is starting up or temporarily unavailable. Please retry in a few seconds.' : 'Registration failed')
+      };
     } catch (e) {
       return {
         success: false,
@@ -364,7 +375,11 @@ export const API = {
   // ----------------------------------------------------
   async fetchHistory() {
     try {
-      const response = await fetch('/api/history');
+      const token = this.getAuthToken();
+      const headers = {};
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+
+      const response = await fetch('/api/history', { headers });
       if (response.ok) {
         const data = await response.json();
         if (data.history && data.history.length > 0) return data.history;
