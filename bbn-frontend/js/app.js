@@ -50,51 +50,243 @@ class BioBeautyNexusApp {
       });
     }
 
-    const btnAuth = document.getElementById('navAuthBtn');
-    if (btnAuth) {
-      btnAuth.addEventListener('click', () => {
-        this.openAuthModal();
-      });
+  }
+
+  escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  showToast(message, type = 'info') {
+    let container = document.getElementById('bbnToastContainer');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'bbnToastContainer';
+      container.className = 'bbn-toast-container';
+      document.body.appendChild(container);
     }
+
+    const toast = document.createElement('div');
+    toast.className = `bbn-toast bbn-toast-${type}`;
+    const symbol = type === 'success' ? '✓' : (type === 'error' ? '⚠' : 'ℹ');
+    toast.innerHTML = `
+      <div class="bbn-toast-content">
+        <span class="bbn-toast-icon">${symbol}</span>
+        <span class="bbn-toast-message">${this.escapeHtml(message)}</span>
+      </div>
+      <button class="bbn-toast-dismiss" type="button" aria-label="Dismiss">&times;</button>
+    `;
+
+    toast.querySelector('.bbn-toast-dismiss').onclick = () => {
+      toast.classList.add('bbn-toast-fadeout');
+      setTimeout(() => toast.remove(), 250);
+    };
+
+    container.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add('bbn-toast-active'));
+
+    setTimeout(() => {
+      if (toast.parentNode) {
+        toast.classList.remove('bbn-toast-active');
+        toast.classList.add('bbn-toast-fadeout');
+        setTimeout(() => toast.remove(), 250);
+      }
+    }, 3600);
   }
 
   renderAuthButton() {
-    const btnAuth = document.getElementById('navAuthBtn');
-    if (!btnAuth) return;
+    const container = document.getElementById('headerActions') || document.querySelector('.header-actions');
+    if (!container) return;
 
     if (this.currentUser) {
-      btnAuth.innerHTML = `
-        <span class="user-avatar-tiny">👤</span>
-        <span class="user-nav-name">${this.currentUser.name || 'Member'}</span>
-        <span class="logout-icon" title="Log Out">⏻</span>
+      container.innerHTML = `
+        <div class="user-auth-cluster">
+          <button type="button" class="btn-user-chip" id="navProfileBtn" title="View your beauty profile and preferences">
+            <span class="user-chip-avatar">🌿</span>
+            <span class="user-chip-text">
+              <span class="user-chip-name">${this.escapeHtml(this.currentUser.name || 'Member')}</span>
+              <span class="user-chip-badge">${this.escapeHtml(this.currentUser.skinType || 'Active')}</span>
+            </span>
+          </button>
+          <button type="button" class="btn btn-logout-action" id="navLogoutBtn" title="Sign out of your account">
+            <svg class="logout-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span class="logout-btn-label">Log Out</span>
+          </button>
+        </div>
       `;
-      btnAuth.onclick = (e) => {
-        if (e.target.classList.contains('logout-icon')) {
+
+      const profileBtn = container.querySelector('#navProfileBtn');
+      if (profileBtn) {
+        profileBtn.addEventListener('click', () => {
+          this.openUserProfileModal();
+        });
+      }
+
+      const logoutBtn = container.querySelector('#navLogoutBtn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', (e) => {
+          e.preventDefault();
           e.stopPropagation();
-          API.logout();
-          this.currentUser = null;
-          this.renderAuthButton();
-          return;
-        }
-        this.openAuthModal();
-      };
+          this.handleLogout();
+        });
+      }
     } else {
-      btnAuth.innerHTML = `
-        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-          <circle cx="12" cy="7" r="4"></circle>
-        </svg>
-        <span>Sign In / Register</span>
+      container.innerHTML = `
+        <button type="button" class="btn btn-secondary nav-auth-btn" id="navAuthBtn">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Sign In / Register</span>
+        </button>
       `;
-      btnAuth.onclick = () => this.openAuthModal();
+
+      const authBtn = container.querySelector('#navAuthBtn');
+      if (authBtn) {
+        authBtn.addEventListener('click', () => {
+          this.openAuthModal();
+        });
+      }
     }
   }
 
-  openAuthModal() {
+  async handleLogout() {
+    const openModals = document.querySelectorAll('.modal-backdrop');
+    openModals.forEach(m => m.remove());
+
+    try {
+      await API.logout();
+    } catch (e) {
+      console.warn('API.logout failed:', e);
+    }
+
+    this.currentUser = null;
+    this.currentAnalysis = null;
+    this.currentHairAnalysis = null;
+    this.selectedImage = null;
+    this.scanPhase = 'upload';
+
+    this.showToast('You have been logged out successfully.', 'info');
+    this.renderAuthButton();
+    this.renderCurrentView();
+  }
+
+  openUserProfileModal() {
+    if (!this.currentUser) return;
+    const existing = document.getElementById('userProfileModal');
+    if (existing) existing.remove();
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'userProfileModal';
+    backdrop.className = 'modal-backdrop';
+    backdrop.innerHTML = `
+      <div class="user-profile-modal-card card-glass">
+        <div class="user-profile-modal-header">
+          <div class="user-profile-badge-avatar">🌿</div>
+          <div class="user-profile-header-text">
+            <h3 class="user-profile-title">${this.escapeHtml(this.currentUser.name || 'Member')}</h3>
+            <p class="user-profile-subtitle">${this.escapeHtml(this.currentUser.email || '')}</p>
+          </div>
+          <button type="button" class="modal-close-btn" id="closeProfileModal" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="user-profile-modal-body">
+          <div class="user-profile-stats-grid">
+            <div class="user-stat-card">
+              <span class="user-stat-label">Skin Profile</span>
+              <span class="user-stat-value">${this.escapeHtml(this.currentUser.skinType || 'Combination')}</span>
+            </div>
+            <div class="user-stat-card">
+              <span class="user-stat-label">Hair Pattern</span>
+              <span class="user-stat-value">${this.escapeHtml(this.currentUser.hairType || 'Wavy')}</span>
+            </div>
+            <div class="user-stat-card">
+              <span class="user-stat-label">Account Status</span>
+              <span class="user-stat-value user-stat-active">Verified Member ✓</span>
+            </div>
+          </div>
+
+          <div class="user-profile-shortcuts">
+            <h4 class="shortcuts-title">Quick Actions</h4>
+            <div class="shortcuts-buttons">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnShortcutScan">
+                🔬 AI Beauty Scan
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnShortcutHair">
+                💇‍♀️ Hair Questionnaire
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnShortcutDiet">
+                🥗 Dietary Protocol
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnShortcutTimeline">
+                📅 Analysis History
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="user-profile-modal-footer">
+          <button type="button" class="btn btn-logout-action btn-logout-full" id="btnModalLogoutAction">
+            <svg class="logout-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>Log Out of Account</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    backdrop.querySelector('#closeProfileModal').onclick = () => backdrop.remove();
+    backdrop.onclick = (e) => {
+      if (e.target === backdrop) backdrop.remove();
+    };
+
+    backdrop.querySelector('#btnShortcutScan').onclick = () => {
+      backdrop.remove();
+      this.navigateTo('scan');
+    };
+    backdrop.querySelector('#btnShortcutHair').onclick = () => {
+      backdrop.remove();
+      this.navigateTo('hair_quiz');
+    };
+    backdrop.querySelector('#btnShortcutDiet').onclick = () => {
+      backdrop.remove();
+      this.navigateTo('diet');
+    };
+    backdrop.querySelector('#btnShortcutTimeline').onclick = () => {
+      backdrop.remove();
+      this.navigateTo('timeline');
+    };
+    backdrop.querySelector('#btnModalLogoutAction').onclick = () => {
+      backdrop.remove();
+      this.handleLogout();
+    };
+
+    document.body.appendChild(backdrop);
+  }
+
+  openAuthModal(callback = null) {
     const modal = new AuthModal({
       onAuthSuccess: (user) => {
         this.currentUser = user;
+        this.showToast(`Welcome, ${user.name || 'Member'}! Signed in successfully.`, 'success');
         this.renderAuthButton();
+        if (callback) {
+          callback(user);
+        } else {
+          this.renderCurrentView();
+        }
       }
     });
     document.body.appendChild(modal.render());
@@ -346,6 +538,36 @@ class BioBeautyNexusApp {
 
   renderScanSection(container) {
     container.innerHTML = '';
+
+    // Enforce authentication before allowing AI facial scan
+    if (!this.currentUser) {
+      container.innerHTML = `
+        <div class="auth-gate-wrapper fade-in" style="max-width: 680px; margin: 40px auto; padding: 0 16px;">
+          <div class="auth-gate-card glass-panel text-center" style="padding: 48px 32px; border-radius: 24px; border: 1px solid rgba(16, 185, 129, 0.25);">
+            <div class="auth-gate-icon" style="font-size: 52px; margin-bottom: 16px;">🔐</div>
+            <div class="bio-badge" style="display: inline-block; margin-bottom: 12px;">MEMBER SIGN-IN REQUIRED</div>
+            <h2 class="auth-gate-title" style="font-size: 28px; margin-bottom: 12px; font-weight: 700;">Sign In to Start Your AI Beauty Scan</h2>
+            <p class="auth-gate-desc" style="color: var(--text-secondary, #64748b); font-size: 16px; line-height: 1.6; max-width: 520px; margin: 0 auto 28px;">
+              To protect your biometric privacy, personalize your cosmetic scores to your skin type, and save your longitudinal history, please sign in or register before scanning.
+            </p>
+            <div class="auth-gate-actions" style="display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-bottom: 24px;">
+              <button type="button" class="btn btn-primary btn-hero" id="btnAuthGateLogin">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                Sign In / Register
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      container.querySelector('#btnAuthGateLogin').addEventListener('click', () => {
+        this.openAuthModal(() => this.renderScanSection(container));
+      });
+      return;
+    }
+
     const scanWrapper = document.createElement('div');
     scanWrapper.className = 'scan-page-wrapper';
 
@@ -428,6 +650,35 @@ class BioBeautyNexusApp {
   }
 
   renderHairQuiz(container) {
+    // Enforce authentication before allowing Hair Questionnaire
+    if (!this.currentUser) {
+      container.innerHTML = `
+        <div class="auth-gate-wrapper fade-in" style="max-width: 680px; margin: 40px auto; padding: 0 16px;">
+          <div class="auth-gate-card glass-panel text-center" style="padding: 48px 32px; border-radius: 24px; border: 1px solid rgba(14, 165, 233, 0.25);">
+            <div class="auth-gate-icon" style="font-size: 52px; margin-bottom: 16px;">💇‍♀️</div>
+            <div class="bio-badge" style="display: inline-block; margin-bottom: 12px;">MEMBER SIGN-IN REQUIRED</div>
+            <h2 class="auth-gate-title" style="font-size: 28px; margin-bottom: 12px; font-weight: 700;">Sign In for Hair & Scalp Diagnostic</h2>
+            <p class="auth-gate-desc" style="color: var(--text-secondary, #64748b); font-size: 16px; line-height: 1.6; max-width: 520px; margin: 0 auto 28px;">
+              Sign in or create a member account to match your hair porosity, density, and curl pattern with 100% natural botanical ingredients and unlock your custom routine.
+            </p>
+            <div class="auth-gate-actions" style="display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-bottom: 24px;">
+              <button type="button" class="btn btn-primary btn-hero" id="btnHairAuthGateLogin">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                Sign In / Register
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      container.querySelector('#btnHairAuthGateLogin').addEventListener('click', () => {
+        this.openAuthModal(() => this.renderHairQuiz(container));
+      });
+      return;
+    }
+
     const quizComp = new HairQuestionnaire({
       onAnalysisComplete: (result) => {
         this.currentHairAnalysis = result;
@@ -438,6 +689,11 @@ class BioBeautyNexusApp {
   }
 
   async startAnalysis(container) {
+    if (!this.currentUser) {
+      this.openAuthModal(() => this.startAnalysis(container));
+      return;
+    }
+
     this.scanPhase = 'scanning';
     this.renderScanSection(container);
 
@@ -459,6 +715,11 @@ class BioBeautyNexusApp {
           minAnimTime
         ]);
         result = skinRes;
+      }
+
+      if (result && result.errorType === 'AUTH_REQUIRED') {
+        this.openAuthModal(() => this.startAnalysis(container));
+        return;
       }
 
       if (result && result.success) {

@@ -44,6 +44,7 @@ export class HairAnalysisResults {
           <div class="category-top">
             <div class="cat-meta">
               <span class="cat-pill">${cat.title}</span>
+              ${cat.conditionStatus ? `<span class="condition-badge" style="display: inline-block; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; background: rgba(14, 165, 233, 0.14); color: var(--hair-accent, #0284c7); margin-left: 6px;">${cat.conditionStatus}</span>` : ''}
               <span class="cat-confidence">${cat.confidence}</span>
             </div>
             
@@ -59,17 +60,17 @@ export class HairAnalysisResults {
 
           <div class="category-body">
             <div class="cat-observation-block">
-              <span class="block-title">Cosmetic Hair Observation</span>
+              <span class="block-title">🔍 What We See</span>
               <p class="observation-text">${cat.observation}</p>
             </div>
 
             <div class="cat-explanation-block">
-              <span class="block-title">Explanation</span>
+              <span class="block-title">💡 Why It Happens</span>
               <p class="explanation-text">${cat.simpleExplanation}</p>
             </div>
 
             <div class="cat-approach-block">
-              <span class="block-title">Suggested Botanical Care Approach</span>
+              <span class="block-title">🌿 Simple Botanical Care</span>
               <p class="approach-text text-hair">${cat.suggestedApproach}</p>
             </div>
 

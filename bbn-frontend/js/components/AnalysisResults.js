@@ -46,6 +46,7 @@ export class AnalysisResults {
           <div class="category-top">
             <div class="cat-meta">
               <span class="cat-pill ${statusClass}">${cat.title}</span>
+              ${cat.conditionStatus ? `<span class="condition-badge ${statusClass}" style="display: inline-block; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; background: rgba(16, 185, 129, 0.12); color: var(--primary-accent, #059669); margin-left: 6px;">${cat.conditionStatus}</span>` : ''}
               <span class="cat-confidence">${cat.confidence}</span>
             </div>
             
@@ -62,17 +63,17 @@ export class AnalysisResults {
 
           <div class="category-body">
             <div class="cat-observation-block">
-              <span class="block-title">Cosmetic Observation</span>
+              <span class="block-title">🔍 What We See</span>
               <p class="observation-text">${cat.observation}</p>
             </div>
 
             <div class="cat-explanation-block">
-              <span class="block-title">Simple Explanation</span>
+              <span class="block-title">💡 Why It Happens</span>
               <p class="explanation-text">${cat.simpleExplanation}</p>
             </div>
 
             <div class="cat-approach-block">
-              <span class="block-title">Suggested Beauty-Care Approach</span>
+              <span class="block-title">🌿 Simple Beauty Step</span>
               <p class="approach-text">${cat.suggestedApproach}</p>
             </div>
 
@@ -81,7 +82,7 @@ export class AnalysisResults {
               <div class="cat-linear-fill" style="width: ${cat.score}%;"></div>
             </div>
             <div class="cat-linear-label">
-              <span>Scale: Subtle ↔ Prominent</span>
+              <span>Aesthetic Scale</span>
               <span>${cat.score}% (Cosmetic AI Estimate)</span>
             </div>
           </div>

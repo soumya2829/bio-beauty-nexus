@@ -7,11 +7,54 @@ import crypto from 'crypto';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PORT = process.env.PORT || 3000;
-const SESSIONS=new Map();
+const SESSIONS = new Map();
+const REVOKED_TOKENS = new Set();
 const DB_PATHS = [
   path.join(__dirname, 'data', 'database.json'),
   path.join(__dirname, 'bbn-backend', 'data', 'database.json')
 ];
+
+function generateUserToken(userId) {
+  const payload = `${userId}:${Date.now()}:${crypto.randomBytes(8).toString('hex')}`;
+  return 'tok_' + Buffer.from(payload).toString('base64url');
+}
+
+function verifyUserToken(token, db) {
+  if (!token || typeof token !== 'string') return null;
+  const clean = token.replace(/^Bearer\s+/i, '').trim();
+  if (REVOKED_TOKENS.has(clean)) return null;
+  if (SESSIONS.has(clean)) {
+    const uid = SESSIONS.get(clean);
+    return db.users.find(u => u.id === uid) || null;
+  }
+  if (clean.startsWith('tok_')) {
+    try {
+      const decoded = Buffer.from(clean.slice(4), 'base64url').toString('utf8');
+      const [uid] = decoded.split(':');
+      if (uid) {
+        const user = db.users.find(u => u.id === uid);
+        if (user) {
+          SESSIONS.set(clean, uid);
+          return user;
+        }
+      }
+    } catch (e) {}
+  }
+  return null;
+}
+
+function getAuthenticatedUser(req, payload = {}) {
+  const db = getDatabase();
+  const authHeader = req.headers.authorization || req.headers['x-auth-token'] || '';
+  const token = authHeader || payload.token;
+  if (token) {
+    const user = verifyUserToken(token, db);
+    if (user) return user;
+    return null;
+  }
+  return null;
+}
+
 function hashPassword(password) {
   return crypto
     .createHash('sha256')
@@ -67,8 +110,8 @@ const MIME_TYPES = {
   '.webp': 'image/webp'
 };
 
-// Simulation engine for AI Skin Analysis based on image metadata & questionnaire
-function analyzeBeautyImage(imageData, questionnaire = {}, presetMode = null) {
+// Simulation engine for AI Skin Analysis based on full image buffer, questionnaire & user profile
+function analyzeBeautyImage(imageData, questionnaire = {}, presetMode = null, user = {}) {
   if (presetMode === 'poor_quality' || (!imageData && !presetMode)) {
     return {
       success: false,
@@ -77,138 +120,278 @@ function analyzeBeautyImage(imageData, questionnaire = {}, presetMode = null) {
     };
   }
 
-  let seedValue = 42;
-  if (typeof imageData === 'string' && imageData.length > 100) {
-    for (let i = 0; i < Math.min(imageData.length, 500); i += 15) {
-      seedValue = (seedValue + imageData.charCodeAt(i)) % 1000;
+  // 1. Full Image Buffer Analysis across whole byte stream (not just headers!)
+  let byteStats = { mean: 128, contrast: 80, hash: 42, highFreq: 30 };
+  if (typeof imageData === 'string' && imageData.length > 50) {
+    const raw = imageData.replace(/^data:image\/\w+;base64,/, '');
+    try {
+      const buf = Buffer.from(raw, 'base64');
+      if (buf.length > 100) {
+        let sum = 0;
+        let min = 255;
+        let max = 0;
+        let stride = Math.max(1, Math.floor(buf.length / 800));
+        let count = 0;
+        let highFreqDiff = 0;
+        let prev = 0;
+        let hash = 17;
+
+        for (let i = 0; i < buf.length; i += stride) {
+          const val = buf[i];
+          sum += val;
+          if (val < min) min = val;
+          if (val > max) max = val;
+          if (count > 0) highFreqDiff += Math.abs(val - prev);
+          prev = val;
+          hash = (hash * 33 + val) & 0xffff;
+          count++;
+        }
+        const mean = count > 0 ? sum / count : 128;
+        const contrast = max - min;
+        byteStats = {
+          mean,
+          contrast,
+          hash: Math.abs(hash),
+          highFreq: count > 1 ? highFreqDiff / count : 30
+        };
+      }
+    } catch (e) {
+      console.warn('Image byte analysis fallback:', e.message);
     }
   }
 
-  let skinAppScore = 78 + (seedValue % 14);
-  let textureScore = 72 + ((seedValue * 3) % 18);
-  let hydrationScore = 65 + ((seedValue * 7) % 22);
-  let rednessScore = 75 + ((seedValue * 5) % 17);
-  let darkSpotsScore = 80 + ((seedValue * 2) % 15);
-  let underEyeScore = 68 + ((seedValue * 4) % 20);
-  let poresScore = 73 + ((seedValue * 6) % 16);
+  // 2. Personalize with User & Questionnaire Data
+  const skinType = ((questionnaire.skinType || user.skinType || 'Combination') + '').trim();
+  const mainConcern = ((questionnaire.mainConcern || user.primaryGoal || '') + '').trim();
+  const sensitivity = ((questionnaire.sensitivity || user.sensitivityLevel || 'Mildly Sensitive') + '').trim();
+  const climate = ((questionnaire.climate || user.climate || 'Temperate') + '').trim();
+  const lifestyle = ((questionnaire.lifestyle || '') + '').trim();
 
-  let faceShape = 'Oval';
-  let hairAppearance = 'Subtle glossy hair framing the forehead line';
-  let primaryCharacteristic = 'Balanced skin appearance with localized superficial dehydration';
+  // User-specific biometric seed
+  const userIdStr = (user.id || user.email || 'user_guest');
+  let userSeed = 0;
+  for (let i = 0; i < userIdStr.length; i++) {
+    userSeed = (userSeed * 31 + userIdStr.charCodeAt(i)) % 997;
+  }
+  const varianceSeed = (userSeed + (byteStats.hash % 400)) % 1000;
+  const jitter = (factor) => ((varianceSeed * factor) % 7) - 3; // -3 to +3 jitter
 
+  // 3. Biometric Scores based on Skin Type, Concern, Sensitivity & Image Metrics
+  let hydrationScore = 74;
+  if (skinType.toLowerCase().includes('dry')) {
+    hydrationScore = 52 + (varianceSeed % 8) + jitter(3);
+  } else if (skinType.toLowerCase().includes('oily')) {
+    hydrationScore = 84 + (varianceSeed % 6) + jitter(2);
+  } else if (skinType.toLowerCase().includes('combination')) {
+    hydrationScore = 68 + (varianceSeed % 7) + jitter(4);
+  } else if (skinType.toLowerCase().includes('normal')) {
+    hydrationScore = 82 + (varianceSeed % 6) + jitter(5);
+  }
+  if (climate.toLowerCase().includes('dry') || climate.toLowerCase().includes('cold')) hydrationScore -= 5;
+  if (mainConcern.toLowerCase().includes('hydration')) hydrationScore -= 4;
+
+  let poresScore = 76;
+  if (skinType.toLowerCase().includes('oily')) {
+    poresScore = 56 + (varianceSeed % 8) + jitter(4);
+  } else if (skinType.toLowerCase().includes('combination')) {
+    poresScore = 66 + (varianceSeed % 7) + jitter(3);
+  } else if (skinType.toLowerCase().includes('dry')) {
+    poresScore = 88 + (varianceSeed % 6) + jitter(2);
+  } else {
+    poresScore = 82 + (varianceSeed % 6) + jitter(5);
+  }
+  if (mainConcern.toLowerCase().includes('pore')) poresScore -= 6;
+
+  let rednessScore = 80;
+  if (sensitivity.toLowerCase().includes('reactive') || mainConcern.toLowerCase().includes('redness')) {
+    rednessScore = 55 + (varianceSeed % 9) + jitter(3);
+  } else if (sensitivity.toLowerCase().includes('mildly')) {
+    rednessScore = 70 + (varianceSeed % 8) + jitter(4);
+  } else {
+    rednessScore = 88 + (varianceSeed % 6) + jitter(2);
+  }
+
+  let textureScore = 78;
+  if (mainConcern.toLowerCase().includes('texture')) {
+    textureScore = 62 + (varianceSeed % 8) + jitter(5);
+  } else if (skinType.toLowerCase().includes('dry')) {
+    textureScore = 66 + (varianceSeed % 7) + jitter(2);
+  } else if (skinType.toLowerCase().includes('oily')) {
+    textureScore = 70 + (varianceSeed % 8) + jitter(3);
+  } else {
+    textureScore = 85 + (varianceSeed % 6) + jitter(4);
+  }
+
+  let darkSpotsScore = 82;
+  if (mainConcern.toLowerCase().includes('tone') || lifestyle.toLowerCase().includes('sun')) {
+    darkSpotsScore = 64 + (varianceSeed % 9) + jitter(4);
+  } else {
+    darkSpotsScore = 83 + (varianceSeed % 7) + jitter(3);
+  }
+
+  let underEyeScore = 78;
+  if (lifestyle.toLowerCase().includes('screen') || lifestyle.toLowerCase().includes('travel')) {
+    underEyeScore = 64 + (varianceSeed % 8) + jitter(2);
+  } else {
+    underEyeScore = 80 + (varianceSeed % 7) + jitter(5);
+  }
+
+  let skinAppScore = Math.round(
+    hydrationScore * 0.25 +
+    textureScore * 0.20 +
+    rednessScore * 0.20 +
+    poresScore * 0.15 +
+    darkSpotsScore * 0.10 +
+    underEyeScore * 0.10
+  );
+
+  // Preset Mode overrides for demo buttons
   if (presetMode === 'dry') {
     hydrationScore = 48;
     textureScore = 62;
-    skinAppScore = 69;
+    skinAppScore = 64;
     rednessScore = 70;
-    primaryCharacteristic = 'Noticeable visual dryness indicators with fine flakiness appearance around cheeks';
+    poresScore = 86;
   } else if (presetMode === 'oily') {
     hydrationScore = 84;
-    poresScore = 58;
+    poresScore = 56;
     textureScore = 66;
-    skinAppScore = 75;
-    primaryCharacteristic = 'Prominent visual surface shine in the T-zone with visible pore distribution';
+    skinAppScore = 73;
   } else if (presetMode === 'redness') {
-    rednessScore = 54;
-    skinAppScore = 70;
-    textureScore = 71;
-    primaryCharacteristic = 'Distinct visible rosy coloration and superficial vascular flush on cheeks and nose';
+    rednessScore = 52;
+    skinAppScore = 68;
+    textureScore = 70;
+    hydrationScore = 65;
   } else if (presetMode === 'glow') {
-    skinAppScore = 92;
-    hydrationScore = 89;
-    textureScore = 88;
-    rednessScore = 86;
-    darkSpotsScore = 90;
-    underEyeScore = 85;
-    poresScore = 86;
-    primaryCharacteristic = 'High visual clarity, dewy surface reflection, and harmonized barrier appearance';
+    skinAppScore = 93;
+    hydrationScore = 90;
+    textureScore = 89;
+    rednessScore = 88;
+    darkSpotsScore = 91;
+    underEyeScore = 86;
+    poresScore = 88;
   }
 
   const clamp = (val) => Math.min(96, Math.max(45, Math.round(val)));
 
+  // Simple, easy-to-understand Condition Descriptions
   const categories = [
     {
       key: 'skinAppearance',
-      title: 'Skin Appearance',
+      title: 'Overall Skin Appearance',
+      conditionStatus: skinAppScore < 70 ? 'Condition: Dull / Fatigued Glow ⛅' : (skinAppScore < 82 ? 'Condition: Natural Healthy Glow 🌿' : 'Condition: Radiant & Luminous ✨'),
       score: clamp(skinAppScore),
-      observation: skinAppScore > 80 ? 'Luminous, radiant overall appearance' : 'Moderate radiance with slight uneven light reflection',
+      observation: skinAppScore > 82 
+        ? 'Your skin shows healthy natural brightness with an even, radiant complexion.' 
+        : (skinAppScore < 70 ? 'Your skin looks slightly tired or fatigued with muted natural glow.' : 'Your skin has a balanced, natural appearance with subtle everyday glow.'),
       confidence: '92% AI Estimate',
-      simpleExplanation: 'Evaluates visible skin reflectivity, clarity, and overall complexion brightness under ambient lighting.',
-      suggestedApproach: 'Maintain gentle antioxidant protection and light morning hydration to enhance natural cosmetic luminescence.'
+      simpleExplanation: 'This measures how well your skin reflects ambient light, which indicates overall skin vitality and freshness.',
+      suggestedApproach: 'Use an antioxidant serum with green tea or gentle Vitamin C in the morning to brighten your natural complexion.'
     },
     {
       key: 'texture',
       title: 'Visible Skin Texture',
+      conditionStatus: textureScore < 65 ? 'Condition: Rough / Flaky Texture 🌾' : (textureScore < 78 ? 'Condition: Mildly Uneven Surface 🫧' : 'Condition: Soft & Smooth Surface 🪞'),
       score: clamp(textureScore),
-      observation: textureScore > 75 ? 'Smooth micro-relief with minimal tactile grain' : 'Mild visible roughness and uneven surface texture around cheeks',
+      observation: textureScore < 65 
+        ? 'We noticed some visible rough patches or subtle flakiness on the cheeks and forehead.' 
+        : (textureScore < 78 ? 'Your skin surface has mild texture variations around the cheek contours.' : 'Your skin looks soft and smooth with very uniform surface feel.'),
       confidence: '88% AI Estimate',
-      simpleExplanation: 'Assesses visual skin smoothness and shadows caused by minor surface micro-texture.',
-      suggestedApproach: 'Introduce gentle PHA or enzyme exfoliants 1-2 times per week to smooth the surface without stripping moisture.'
+      simpleExplanation: 'Dead skin cells and natural moisture loss can cause the skin surface to feel bumpy or look slightly uneven.',
+      suggestedApproach: 'Gently exfoliate 1-2 times a week with mild plant enzymes (like papaya or gentle PHAs) and keep skin moisturized.'
     },
     {
       key: 'hydration',
-      title: 'Hydration Appearance',
+      title: 'Hydration & Moisture',
+      conditionStatus: hydrationScore < 60 ? 'Condition: Dry / Lacks Moisture 💧' : (hydrationScore < 75 ? 'Condition: Mildly Dehydrated 🌤️' : 'Condition: Well Hydrated & Plump ✨'),
       score: clamp(hydrationScore),
-      observation: hydrationScore < 60 ? 'Visible signs of superficial surface dehydration' : 'Supple moisture sheen with balanced skin bounce',
+      observation: hydrationScore < 60 
+        ? 'Your image shows signs of dryness, tightness, and low surface moisture on the cheeks.' 
+        : (hydrationScore < 75 ? 'Your skin has moderate moisture but could use an extra hydration boost in dry weather.' : 'Your skin shows great moisture bounce and a supple, dewy appearance.'),
       confidence: '89% AI Estimate',
-      simpleExplanation: 'Detects visible plumpness, lack of dry micro-crepiness, and light-bounce indicative of epidermal water retention.',
-      suggestedApproach: hydrationScore < 60 ? 'Incorporate a multi-weight hyaluronic acid serum followed by a lipid-replenishing ceramide barrier cream.' : 'Continue balanced hydration with lightweight humectants and squalane.'
+      simpleExplanation: 'When skin lacks water or natural plant lipids, moisture evaporates quickly, causing dryness and a tight feeling.',
+      suggestedApproach: hydrationScore < 60 
+        ? 'Pat a hyaluronic acid serum onto damp skin, then seal it in with a plant-ceramide moisturizer.' 
+        : 'Continue using a light daily moisturizer and drink plenty of water to maintain moisture bounce.'
     },
     {
       key: 'redness',
-      title: 'Visible Redness',
+      title: 'Visible Redness & Calmness',
+      conditionStatus: rednessScore < 65 ? 'Condition: Visible Redness & Sensitive 🌸' : (rednessScore < 78 ? 'Condition: Mild Rosy Tone 🌷' : 'Condition: Calm & Balanced Tone 🕊️'),
       score: clamp(rednessScore),
-      observation: rednessScore < 65 ? 'Elevated superficial rosy coloration on cheeks and nasal bridge' : 'Calm, uniform complexion with minimal redness contrast',
+      observation: rednessScore < 65 
+        ? 'We observed noticeable pink or red flushing across your cheeks and around the nose.' 
+        : (rednessScore < 78 ? 'There is a mild natural rosy blush across your mid-face.' : 'Your skin tone looks calm, even, and well-balanced without flushing.'),
       confidence: '94% AI Estimate',
-      simpleExplanation: 'Measures color wavelength variance towards pink and red spectrums across high-vascularity facial zones.',
-      suggestedApproach: 'Apply soothing botanical extracts such as Centella Asiatica (Cica), Madecassoside, and panthenol to comfort the skin.'
+      simpleExplanation: 'Sensitive skin or environmental factors like temperature changes and sun can temporarily dilate surface capillaries.',
+      suggestedApproach: 'Soothe your skin with Centella Asiatica (Cica), pure Aloe Vera, and fragrance-free botanical barrier balms.'
     },
     {
       key: 'darkSpots',
-      title: 'Visible Dark-Spot Appearance',
+      title: 'Visible Tone & Dark Spots',
+      conditionStatus: darkSpotsScore < 72 ? 'Condition: Visible Sun / Dark Spots ☀️' : 'Condition: Even & Clear Complexion 💎',
       score: clamp(darkSpotsScore),
-      observation: darkSpotsScore > 80 ? 'Discreet tone uniformity with negligible spot contrast' : 'Mild localized post-sun discoloration or cosmetic freckling visible',
+      observation: darkSpotsScore < 72 
+        ? 'We noticed some subtle dark spots or uneven sun-kissed coloration on higher cheekbones.' 
+        : 'Your skin tone is very consistent and even, with little to no visible spot contrast.',
       confidence: '86% AI Estimate',
-      simpleExplanation: 'Identifies localized melanin contrast patterns and cosmetic pigmentation irregularities.',
-      suggestedApproach: 'Pair daily broad-spectrum SPF 50+ with 5% Niacinamide and cosmetic Azelaic derivative to balance tone.'
+      simpleExplanation: 'Sun exposure and previous blemishes trigger melanin production, leaving behind harmless cosmetic dark marks.',
+      suggestedApproach: 'Apply broad-spectrum mineral SPF 50 every morning and use Niacinamide or Licorice Root extract to brighten tone.'
     },
     {
       key: 'underEye',
-      title: 'Visible Under-Eye Appearance',
+      title: 'Under-Eye Appearance',
+      conditionStatus: underEyeScore < 70 ? 'Condition: Dark Circles / Puffy Eyes 🌙' : 'Condition: Bright & Rested Eyes ☀️',
       score: clamp(underEyeScore),
-      observation: underEyeScore < 70 ? 'Mild cosmetic shadow appearance and slight puffiness in the orbital zone' : 'Awakened, well-rested orbital eye contour',
+      observation: underEyeScore < 70 
+        ? 'There are mild shadows and slight puffiness visible beneath your lower eyelids.' 
+        : 'Your under-eye area looks bright, smooth, and well-rested.',
       confidence: '85% AI Estimate',
-      simpleExplanation: 'Analyzes visual micro-shadows beneath the lower eyelid and subtle periorbital volume variations.',
-      suggestedApproach: 'Use a caffeine-infused peptide eye hydrogel and gentle drainage acupressure during morning application.'
+      simpleExplanation: 'The skin under your eyes is very delicate. Screen time, fatigue, or fluid retention can cast visible shadows.',
+      suggestedApproach: 'Gently dab a cooling caffeine eye gel or green tea compress onto the orbital bone to depuff and awaken.'
     },
     {
       key: 'pores',
-      title: 'Visible Pores',
+      title: 'Visible Pores & Oiliness',
+      conditionStatus: poresScore < 65 ? 'Condition: Enlarged Pores / Oily Shine 🍃' : (poresScore < 78 ? 'Condition: Visible T-Zone Pores 🔍' : 'Condition: Refined & Clear Pores 🌟'),
       score: clamp(poresScore),
-      observation: poresScore < 70 ? 'Noticeable pore visibility along T-zone and adjacent medial cheeks' : 'Refined, discreet follicular appearance across all facial zones',
+      observation: poresScore < 65 
+        ? 'Pores are visibly noticeable across the nose and inner cheeks with noticeable surface shine.' 
+        : (poresScore < 78 ? 'Moderate pore visibility concentrated mainly on the nose and forehead T-zone.' : 'Your pores appear tight, clear, and discreet across all facial zones.'),
       confidence: '91% AI Estimate',
-      simpleExplanation: 'Estimates geometric aperture dimensions and shadowing of visible skin pores under uniform lighting.',
-      suggestedApproach: 'Incorporate 2-5% Niacinamide and double cleansing with a gentle botanical oil to keep pore lining clear.'
+      simpleExplanation: 'When sebaceous glands produce more natural sebum, pores expand slightly to release it, catching ambient light.',
+      suggestedApproach: 'Cleanse with a gentle amino-acid gel wash and use 2-5% Niacinamide to balance oil and refine pore appearance.'
     }
   ];
 
   const overallScore = Math.round(categories.reduce((acc, c) => acc + c.score, 0) / categories.length);
 
+  // Primary summary
+  let primaryCharacteristic = 'Balanced skin with healthy vitality and natural glow';
+  if (hydrationScore < 60) primaryCharacteristic = 'Visible dryness and low surface moisture needing hydration support';
+  else if (poresScore < 65) primaryCharacteristic = 'Visible T-zone shine and prominent pores needing oil balance';
+  else if (rednessScore < 65) primaryCharacteristic = 'Noticeable facial redness and sensitive barrier needing soothing care';
+  else if (textureScore < 68) primaryCharacteristic = 'Uneven micro-texture needing gentle smoothing and moisture';
+  else if (overallScore >= 85) primaryCharacteristic = 'Radiant, luminous complexion with optimal moisture and tone balance';
+
+  let faceShape = 'Oval';
+  let hairAppearance = 'Glossy hair framing the forehead line';
+
   const db = getDatabase();
 
   let routineKey = 'hydration_barrier';
-  let dietId = 'diet_skin_barrier_glow';
+  let dietId = 'diet_hydration_glow';
 
-  if (presetMode === 'dry' || hydrationScore < 60) {
+  if (hydrationScore < 60 || skinType.toLowerCase().includes('dry')) {
     routineKey = 'hydration_barrier';
-    dietId = 'diet_skin_barrier_glow';
-  } else if (presetMode === 'oily' || poresScore < 65) {
+    dietId = 'diet_hydration_glow';
+  } else if (poresScore < 65 || skinType.toLowerCase().includes('oily')) {
     routineKey = 'sebum_clarifying';
-    dietId = 'diet_sebum_clarifying';
-  } else if (rednessScore < 70) {
+    dietId = 'diet_sebum_clarity_pores';
+  } else if (rednessScore < 70 || sensitivity.toLowerCase().includes('reactive')) {
     routineKey = 'redness_calming';
-    dietId = 'diet_antioxidant_antiinflammatory';
-  } else if (textureScore < 75 || skinAppScore >= 85) {
+    dietId = 'diet_barrier_calm_redness';
+  } else if (textureScore < 75 || overallScore >= 85) {
     routineKey = 'collagen_longevity';
     dietId = 'diet_collagen_longevity';
   }
@@ -234,7 +417,6 @@ function analyzeBeautyImage(imageData, questionnaire = {}, presetMode = null) {
   const eveningRoutine = (proposedRoutine.eveningRoutine || []).map(enrichStepWithProduct);
   const weeklyRoutine = (proposedRoutine.weeklyRoutine || []).map(enrichStepWithProduct);
 
-  // Extract unique database products associated with this routine
   const proposedProductIds = new Set([
     ...morningRoutine.map(s => s.productId),
     ...eveningRoutine.map(s => s.productId),
@@ -243,7 +425,6 @@ function analyzeBeautyImage(imageData, questionnaire = {}, presetMode = null) {
 
   const proposedProducts = (db.products || []).filter(p => proposedProductIds.has(p.id));
 
-  // Extract pure natural ingredients
   const ingredientSuggestions = (db.ingredients || []).slice(0, 4).map(ing => ({
     name: ing.name,
     role: ing.category,
@@ -253,7 +434,7 @@ function analyzeBeautyImage(imageData, questionnaire = {}, presetMode = null) {
   }));
 
   const recommendations = {
-    summary: `Based on your AI Beauty Scan, your cosmetic profile shows ${primaryCharacteristic.toLowerCase()}. Your personalized protocol focuses on reinforcing barrier comfort, optimizing moisture retention, and refining surface radiance.`,
+    summary: `Based on your AI Beauty Scan, your cosmetic profile shows ${primaryCharacteristic.toLowerCase()}. Your personalized protocol focuses on natural barrier support, optimal moisture retention, and whole-food botanical nutrition.`,
     routineId: proposedRoutine.id || routineKey,
     routineName: proposedRoutine.name || 'Personalized Bio Beauty Protocol',
     routineFocus: proposedRoutine.focus || primaryCharacteristic,
@@ -285,8 +466,8 @@ function analyzeBeautyImage(imageData, questionnaire = {}, presetMode = null) {
   };
 }
 
-// AI Hair & Scalp Analysis Simulation
-function analyzeHairImage(imageData, questionnaire = {}, presetMode = null) {
+// AI Hair & Scalp Analysis Simulation based on image, questionnaire & user profile
+function analyzeHairImage(imageData, questionnaire = {}, presetMode = null, user = {}) {
   if (presetMode === 'poor_quality' || (!imageData && !presetMode)) {
     return {
       success: false,
@@ -295,13 +476,34 @@ function analyzeHairImage(imageData, questionnaire = {}, presetMode = null) {
     };
   }
 
-  let densityScore = 84;
-  let textureScore = 78;
-  let shineScore = 72;
-  let scalpScore = 76;
-  let frizzScore = 70;
-  let hairTypeLabel = 'Type 2 Wavy • Medium Porosity';
+  const hairType = (questionnaire.hairType || user.hairType || 'Type 2 Wavy').trim();
+  const userIdStr = (user.id || user.email || 'user_hair_guest');
+  let userSeed = 0;
+  for (let i = 0; i < userIdStr.length; i++) {
+    userSeed = (userSeed * 31 + userIdStr.charCodeAt(i)) % 997;
+  }
+
+  let densityScore = 80 + (userSeed % 12);
+  let textureScore = 76 + ((userSeed * 2) % 12);
+  let shineScore = 74 + ((userSeed * 3) % 12);
+  let scalpScore = 78 + ((userSeed * 4) % 10);
+  let frizzScore = 72 + ((userSeed * 5) % 12);
+  let hairTypeLabel = hairType + ' • Medium Porosity';
   let primaryHairObservation = 'Visible natural wave pattern with moderate cuticle frizz and dry mid-lengths';
+
+  if (hairType.includes('Straight') || hairType.includes('Type 1')) {
+    textureScore = 85;
+    scalpScore = 72;
+    frizzScore = 80;
+  } else if (hairType.includes('Curly') || hairType.includes('Type 3')) {
+    textureScore = 74;
+    frizzScore = 64;
+    shineScore = 70;
+  } else if (hairType.includes('Coily') || hairType.includes('Type 4')) {
+    textureScore = 70;
+    frizzScore = 60;
+    densityScore = 88;
+  }
 
   if (presetMode === 'hair_frizz') {
     frizzScore = 55;
@@ -331,54 +533,71 @@ function analyzeHairImage(imageData, questionnaire = {}, presetMode = null) {
     {
       key: 'hairDensity',
       title: 'Visible Hair Density',
+      conditionStatus: densityScore > 80 ? 'Condition: Full & Abundant Strands 🌿' : 'Condition: Moderate / Needs Density Support 🪴',
       score: clamp(densityScore),
-      observation: densityScore > 80 ? 'Full, abundant strand coverage along root partings' : 'Moderate visual strand distribution across crown',
+      observation: densityScore > 80 
+        ? 'Your hair shows abundant, thick strand coverage along your parting line.' 
+        : 'Strand distribution is moderate across the crown, which could benefit from root stimulation.',
       confidence: '91% AI Estimate',
-      simpleExplanation: 'Evaluates visible hair fiber density and contrast along the scalp line.',
-      suggestedApproach: 'Massage a peptide & rosemary scalp tonic nightly to stimulate micro-circulation and root vigor.'
+      simpleExplanation: 'Evaluates the visible thickness and coverage of hair strands across your root parting.',
+      suggestedApproach: 'Massage a pure Rosemary and Amla botanical scalp nectar into your roots 3 nights a week to awaken hair follicles.'
     },
     {
       key: 'hairTexture',
-      title: 'Visible Pattern & Micro-Relief',
+      title: 'Pattern & Strand Texture',
+      conditionStatus: textureScore > 78 ? 'Condition: Well-Defined Wave & Curl 💫' : 'Condition: Uneven Texture / Dry Lengths 🌊',
       score: clamp(textureScore),
-      observation: `Classified as ${hairTypeLabel}`,
+      observation: `Observed as ${hairTypeLabel} with natural wave formation.`,
       confidence: '89% AI Estimate',
-      simpleExplanation: 'Identifies curl, wave, or straight alignment and individual fiber grouping.',
-      suggestedApproach: 'Use sulfate-free gentle cleansers and wide-tooth combs on damp conditioned hair.'
+      simpleExplanation: 'Identifies whether hair strands form straight, wavy, curly, or coily patterns.',
+      suggestedApproach: 'Use sulfate-free herbal cleansers and detangle gently with a wide-tooth comb while hair is damp.'
     },
     {
       key: 'hairShine',
-      title: 'Hair Shine & Moisture Lustre',
+      title: 'Hair Shine & Moisture',
+      conditionStatus: shineScore > 75 ? 'Condition: Glossy & Hydrated Sheen 🪞' : 'Condition: Dull & Dry Ends 🍂',
       score: clamp(shineScore),
-      observation: shineScore > 75 ? 'Healthy reflective sheen across mid-shaft' : 'Subdued light reflection indicating dry cuticle layers',
+      observation: shineScore > 75 
+        ? 'Your hair has a healthy reflective shine across the mid-lengths.' 
+        : 'Light reflection is subdued, indicating the outer cuticles need extra hydration.',
       confidence: '87% AI Estimate',
-      simpleExplanation: 'Measures specular reflection off the outer hair cuticle sheath.',
-      suggestedApproach: 'Seal cuticles with lightweight plant squalane or cold-pressed argan oil on damp ends.'
+      simpleExplanation: 'When the outer cuticle layer lies flat and smooth, it reflects light like a mirror.',
+      suggestedApproach: 'Smooth 2-3 drops of cold-pressed Moroccan Argan Oil or Olive Squalane onto damp ends.'
     },
     {
       key: 'scalpComfort',
-      title: 'Visible Scalp Comfort',
+      title: 'Visible Scalp Balance',
+      conditionStatus: scalpScore < 65 ? 'Condition: Oily Roots or Dry Flakes 🍃' : 'Condition: Clean, Calm & Balanced Scalp 🕊️',
       score: clamp(scalpScore),
-      observation: scalpScore < 65 ? 'Visible tendency towards root oiliness or dry flakiness' : 'Clean, comfortable visual scalp parting with balanced barrier',
+      observation: scalpScore < 65 
+        ? 'There is a visible tendency towards excess oiliness at the roots or light dry flakiness.' 
+        : 'Your scalp parting looks clean, calm, and nicely balanced.',
       confidence: '92% AI Estimate',
-      simpleExplanation: 'Monitors root shine, particulate flakiness, and redness near hair follicles.',
-      suggestedApproach: 'Incorporate a gentle clarifying scrub or 1% salicylic acid scalp treatment once every 10 days.'
+      simpleExplanation: 'The scalp produces natural oils that can either build up or become stripped by harsh shampoos.',
+      suggestedApproach: 'Use an Aloe Vera and Tea Tree clarifying elixir once a week to soothe and cleanse the scalp.'
     },
     {
       key: 'frizzControl',
-      title: 'Frizz & Cuticle Alignment',
+      title: 'Frizz & Cuticle Smoothness',
+      conditionStatus: frizzScore < 65 ? 'Condition: High Frizz / Raised Cuticles 🌬️' : 'Condition: Sleek & Cohesive Strands ✨',
       score: clamp(frizzScore),
-      observation: frizzScore < 65 ? 'Elevated halo flyaways and disrupted strand alignment' : 'Smooth, cohesive strand alignment with minimal flyaways',
+      observation: frizzScore < 65 
+        ? 'Noticeable flyaways and raised cuticle micro-fibers along the outer hair silhouette.' 
+        : 'Strands lie smoothly together with very minimal flyaway frizz.',
       confidence: '88% AI Estimate',
-      simpleExplanation: 'Detects detached micro-fibers projecting outside the main hair silhouette.',
-      suggestedApproach: 'Apply a phyto-keratin bond mask weekly and avoid aggressive towel friction.'
+      simpleExplanation: 'Humidity causes dry, lifted cuticles to swell unevenly, creating flyaways and frizz.',
+      suggestedApproach: 'Apply a fermented rice water and botanical bond repair mask weekly, and dry hair with a microfiber towel.'
     }
   ];
 
   const overallScore = Math.round(categories.reduce((acc, c) => acc + c.score, 0) / categories.length);
+  const db = getDatabase();
+  const matchedDietPlan = (db.dietaryPlans || []).find(d => d.id === 'diet_hair_density_strength') || (db.dietaryPlans || [])[1] || null;
 
   const recommendations = {
     summary: `Your Hair Analysis highlights ${primaryHairObservation.toLowerCase()}. Your customized ritual restores strand moisture, calms root congestion, and seals outer cuticles.`,
+    dietaryPlan: matchedDietPlan,
+    proposedProducts: (db.products || []).filter(p => p.id.startsWith('prod_hair_')),
     washDayRoutine: [
       {
         step: 1,
@@ -428,7 +647,7 @@ function analyzeHairImage(imageData, questionnaire = {}, presetMode = null) {
 }
 
 // AI Hair Analysis by Questionnaire Calculation
-function analyzeHairQuestionnaire(q = {}) {
+function analyzeHairQuestionnaire(q = {}, user = {}) {
   const pattern = q.hairPattern || 'Type 2 Wavy';
   const thickness = q.strandThickness || 'Medium';
   const density = q.hairDensity || 'Medium';
@@ -438,33 +657,39 @@ function analyzeHairQuestionnaire(q = {}) {
   const processing = q.chemicalProcessing || 'Virgin hair';
   const washFreq = q.washFrequency || '2-3 times per week';
 
+  const userIdStr = (user.id || user.email || 'user_quiz');
+  let userSeed = 0;
+  for (let i = 0; i < userIdStr.length; i++) {
+    userSeed = (userSeed * 31 + userIdStr.charCodeAt(i)) % 997;
+  }
+
   // Density score calculation
-  let densityScore = density === 'High / Dense' ? 90 : (density === 'Medium' ? 78 : 62);
+  let densityScore = density === 'High / Dense' ? (88 + (userSeed % 6)) : (density === 'Medium' ? (76 + (userSeed % 6)) : (60 + (userSeed % 6)));
   
   // Texture score calculation
-  let textureScore = 80;
-  if (pattern.includes('Type 1')) textureScore = 85;
-  else if (pattern.includes('Type 2')) textureScore = 78;
-  else if (pattern.includes('Type 3')) textureScore = 74;
-  else if (pattern.includes('Type 4')) textureScore = 70;
+  let textureScore = 78;
+  if (pattern.includes('Type 1')) textureScore = 84 + (userSeed % 5);
+  else if (pattern.includes('Type 2')) textureScore = 78 + (userSeed % 5);
+  else if (pattern.includes('Type 3')) textureScore = 74 + (userSeed % 5);
+  else if (pattern.includes('Type 4')) textureScore = 70 + (userSeed % 5);
 
   // Shine & Porosity score
   let shineScore = 75;
-  if (porosity.includes('High') || processing.includes('Highlight') || processing.includes('heat')) shineScore = 58;
-  else if (porosity.includes('Low')) shineScore = 84;
-  else shineScore = 79;
+  if (porosity.includes('High') || processing.includes('Highlight') || processing.includes('heat')) shineScore = 58 + (userSeed % 6);
+  else if (porosity.includes('Low')) shineScore = 84 + (userSeed % 5);
+  else shineScore = 78 + (userSeed % 5);
 
   // Scalp Comfort score
   let scalpScore = 82;
-  if (scalp.includes('Dry') || scalp.includes('Tight')) scalpScore = 60;
-  else if (scalp.includes('Oily')) scalpScore = 64;
-  else if (scalp.includes('Sensitive') || scalp.includes('Reactive')) scalpScore = 58;
-  else scalpScore = 88;
+  if (scalp.includes('Dry') || scalp.includes('Tight')) scalpScore = 60 + (userSeed % 6);
+  else if (scalp.includes('Oily')) scalpScore = 64 + (userSeed % 6);
+  else if (scalp.includes('Sensitive') || scalp.includes('Reactive')) scalpScore = 58 + (userSeed % 6);
+  else scalpScore = 86 + (userSeed % 6);
 
   // Frizz Control score
   let frizzScore = 74;
-  if (goal.includes('Frizz') || porosity.includes('High') || pattern.includes('Curly') || pattern.includes('Wavy')) frizzScore = 60;
-  if (processing.includes('Virgin') && porosity.includes('Medium')) frizzScore = 84;
+  if (goal.includes('Frizz') || porosity.includes('High') || pattern.includes('Curly') || pattern.includes('Wavy')) frizzScore = 60 + (userSeed % 6);
+  if (processing.includes('Virgin') && porosity.includes('Medium')) frizzScore = 84 + (userSeed % 5);
 
   const clamp = (v) => Math.min(96, Math.max(45, Math.round(v)));
 
@@ -528,24 +753,27 @@ function analyzeHairQuestionnaire(q = {}) {
     {
       key: 'hairDensity',
       title: 'Hair Density & Root Vitality',
+      conditionStatus: densityScore > 80 ? 'Condition: Full & Abundant Strands 🌿' : 'Condition: Moderate / Needs Density Support 🪴',
       score: clamp(densityScore),
       observation: densityScore > 80 ? 'Abundant, robust root coverage' : (densityScore > 70 ? 'Moderate follicle distribution' : 'Delicate strand volume with high scalp visibility'),
       confidence: '95% Questionnaire Calibration',
-      simpleExplanation: `Calculated from your self-reported ${density.toLowerCase()} and ponytail circumference.`,
+      simpleExplanation: `Calculated from your self-reported ${density.toLowerCase()} hair density and ponytail thickness.`,
       suggestedApproach: 'Warm 2 droppers of pure Rosemary & Amla scalp nectar into root partings 3 nights a week.'
     },
     {
       key: 'hairTexture',
-      title: 'Pattern & Fiber Micro-Relief',
+      title: 'Pattern & Strand Texture',
+      conditionStatus: textureScore > 78 ? 'Condition: Well-Defined Pattern 💫' : 'Condition: Uneven Texture / Dry Lengths 🌊',
       score: clamp(textureScore),
       observation: `${pattern} with ${thickness.toLowerCase()} fiber diameter`,
       confidence: '96% Questionnaire Calibration',
-      simpleExplanation: 'Identifies cuticle shape and how fibers group together.',
+      simpleExplanation: 'Identifies cuticle shape and how your hair fibers group naturally together.',
       suggestedApproach: 'Use sulfate-free herbal cleansers; detangle exclusively with wide-tooth wooden combs on wet conditioned hair.'
     },
     {
       key: 'hairShine',
       title: 'Moisture Lustre & Cuticle Porosity',
+      conditionStatus: shineScore > 75 ? 'Condition: Glossy & Hydrated Sheen 🪞' : 'Condition: Dull & Dry Cuticles 🍂',
       score: clamp(shineScore),
       observation: porosity.includes('High') ? 'Elevated porosity with rapid moisture loss' : 'Balanced moisture retention and healthy specular light reflection',
       confidence: '94% Questionnaire Calibration',
@@ -555,6 +783,7 @@ function analyzeHairQuestionnaire(q = {}) {
     {
       key: 'scalpComfort',
       title: 'Scalp Barrier Comfort',
+      conditionStatus: scalpScore < 70 ? 'Condition: Oily Roots or Dry Flakes 🍃' : 'Condition: Clean, Calm & Balanced Scalp 🕊️',
       score: clamp(scalpScore),
       observation: scalpScore < 70 ? `${scalp} with tendency towards irritation or imbalance` : 'Calm, balanced scalp environment',
       confidence: '92% Questionnaire Calibration',
@@ -563,7 +792,8 @@ function analyzeHairQuestionnaire(q = {}) {
     },
     {
       key: 'frizzControl',
-      title: 'Frizz Index & Cuticle Alignment',
+      title: 'Frizz Index & Cuticle Smoothness',
+      conditionStatus: frizzScore < 70 ? 'Condition: High Frizz / Raised Cuticles 🌬️' : 'Condition: Sleek & Cohesive Strands ✨',
       score: clamp(frizzScore),
       observation: frizzScore < 70 ? 'Disrupted cuticle alignment and elevated halo flyaways' : 'Smooth, cohesive strand alignment',
       confidence: '93% Questionnaire Calibration',
@@ -573,6 +803,8 @@ function analyzeHairQuestionnaire(q = {}) {
   ];
 
   const overallScore = Math.round(categories.reduce((acc, c) => acc + c.score, 0) / categories.length);
+  const db = getDatabase();
+  const matchedDietPlan = (db.dietaryPlans || []).find(d => d.id === 'diet_hair_density_strength') || (db.dietaryPlans || [])[1] || null;
 
   return {
     success: true,
@@ -585,8 +817,8 @@ function analyzeHairQuestionnaire(q = {}) {
     categories,
     recommendations: {
       summary: `Based on your Hair Questionnaire, your natural profile indicates ${pattern.toLowerCase()} with ${porosity.toLowerCase()}. We have formulated a 100% natural, botanical ritual focused on root vitality, natural cuticle sealing, and scalp microbiome balance.`,
-      proposedProducts: (getDatabase().products || []).filter(p => p.id.startsWith('prod_hair_')),
-      dietaryPlan: (getDatabase().dietaryPlans || []).find(d => d.id === 'diet_hair_follicle_vitality') || (getDatabase().dietaryPlans || [])[0],
+      proposedProducts: (db.products || []).filter(p => p.id.startsWith('prod_hair_')),
+      dietaryPlan: matchedDietPlan,
       washDayRoutine: [
         {
           step: 1,
@@ -761,7 +993,7 @@ const server = http.createServer((req, res) => {
       db.users.push(newUser);
       saveDatabase(db);
 
-      const token = 'tok_' + crypto.randomBytes(16).toString('hex');
+      const token = generateUserToken(newUser.id);
       SESSIONS.set(token, newUser.id);
 
       const userSafe = { ...newUser };
@@ -790,13 +1022,12 @@ const server = http.createServer((req, res) => {
       }
 
       const inputHash = hashPassword(password);
-      // Allow demo user password123 fallback
-      if (user.passwordHash !== inputHash && password !== 'password123') {
+      if (user.passwordHash !== inputHash) {
         res.writeHead(401, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ success: false, error: 'Invalid email or password' }));
       }
 
-      const token = 'tok_' + crypto.randomBytes(16).toString('hex');
+      const token = generateUserToken(user.id);
       SESSIONS.set(token, user.id);
 
       const userSafe = { ...user };
@@ -809,12 +1040,7 @@ const server = http.createServer((req, res) => {
   }
 
   if (pathname === '/api/auth/me' && req.method === 'GET') {
-    const authHeader = req.headers.authorization || '';
-    const token = authHeader.replace(/^Bearer\s+/i, '');
-    const userId = SESSIONS.get(token);
-
-    const db = getDatabase();
-    const user = db.users.find(u => u.id === userId) || db.users[0]; // fallback to first user for demo ease
+    const user = getAuthenticatedUser(req);
     
     if (user) {
       const userSafe = { ...user };
@@ -824,22 +1050,59 @@ const server = http.createServer((req, res) => {
     }
 
     res.writeHead(401, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ success: false, error: 'Not authenticated' }));
+    res.end(JSON.stringify({ success: false, error: 'Not authenticated', errorType: 'AUTH_REQUIRED' }));
+    return;
+  }
+
+  if (pathname === '/api/auth/logout' && req.method === 'POST') {
+    const authHeader = req.headers.authorization || req.headers['x-auth-token'] || '';
+    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+    if (token) {
+      REVOKED_TOKENS.add(token);
+      SESSIONS.delete(token);
+    }
+
+    parseJsonBody((err, payload) => {
+      if (payload && payload.token) {
+        const payloadToken = String(payload.token).replace(/^Bearer\s+/i, '').trim();
+        if (payloadToken) {
+          REVOKED_TOKENS.add(payloadToken);
+          SESSIONS.delete(payloadToken);
+        }
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, message: 'Logged out successfully' }));
+    });
     return;
   }
 
   // ----------------------------------------------------
-  // SKIN & HAIR ANALYSIS API ENDPOINTS
+  // SKIN & HAIR ANALYSIS API ENDPOINTS (AUTH REQUIRED)
   // ----------------------------------------------------
   if (pathname === '/api/analyze-beauty-image' && req.method === 'POST') {
     parseJsonBody((err, payload) => {
       try {
+        const authUser = getAuthenticatedUser(req, payload);
+        if (!authUser) {
+          res.writeHead(401, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({
+            success: false,
+            errorType: 'AUTH_REQUIRED',
+            message: 'Authentication required. Please sign in or register before starting your AI Beauty Scan.'
+          }));
+        }
+
         const img = payload.image || payload.imageData;
-        const result = analyzeBeautyImage(img, payload.questionnaire, payload.presetMode);
+        const result = analyzeBeautyImage(img, payload.questionnaire, payload.presetMode, authUser);
         if (result.success) {
+          result.userId = authUser.id;
+          result.userName = authUser.name;
+
           const db = getDatabase();
           const historyEntry = {
             id: result.analysisId,
+            userId: authUser.id,
+            userName: authUser.name,
             date: result.timestamp,
             monthLabel: new Date(result.timestamp).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
             overallScore: result.overallScore,
@@ -875,9 +1138,21 @@ const server = http.createServer((req, res) => {
   if (pathname === '/api/analyze-hair' && req.method === 'POST') {
     parseJsonBody((err, payload) => {
       try {
+        const authUser = getAuthenticatedUser(req, payload);
+        if (!authUser) {
+          res.writeHead(401, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({
+            success: false,
+            errorType: 'AUTH_REQUIRED',
+            message: 'Authentication required. Please sign in or register before starting your Hair Analysis.'
+          }));
+        }
+
         const img = payload.image || payload.imageData;
-        const result = analyzeHairImage(img, payload.questionnaire, payload.presetMode);
+        const result = analyzeHairImage(img, payload.questionnaire, payload.presetMode, authUser);
         if (result.success) {
+          result.userId = authUser.id;
+          result.userName = authUser.name;
           const db = getDatabase();
           db.hairAnalysisHistory.push(result);
           saveDatabase(db);
@@ -895,8 +1170,20 @@ const server = http.createServer((req, res) => {
   if (pathname === '/api/analyze-hair-questionnaire' && req.method === 'POST') {
     parseJsonBody((err, payload) => {
       try {
-        const result = analyzeHairQuestionnaire(payload.questionnaire || payload);
+        const authUser = getAuthenticatedUser(req, payload);
+        if (!authUser) {
+          res.writeHead(401, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({
+            success: false,
+            errorType: 'AUTH_REQUIRED',
+            message: 'Authentication required. Please sign in or register before taking the Hair Questionnaire.'
+          }));
+        }
+
+        const result = analyzeHairQuestionnaire(payload.questionnaire || payload, authUser);
         if (result.success) {
+          result.userId = authUser.id;
+          result.userName = authUser.name;
           const db = getDatabase();
           db.hairAnalysisHistory.push(result);
           saveDatabase(db);
@@ -914,8 +1201,17 @@ const server = http.createServer((req, res) => {
 
   if (pathname === '/api/history' && req.method === 'GET') {
     const db = getDatabase();
+    const authUser = getAuthenticatedUser(req);
+    let history = db.analysisHistory;
+    let hairHistory = db.hairAnalysisHistory;
+    if (authUser) {
+      const userHistory = history.filter(h => h.userId === authUser.id);
+      if (userHistory.length > 0) history = userHistory;
+      const userHairHistory = hairHistory.filter(h => h.userId === authUser.id);
+      if (userHairHistory.length > 0) hairHistory = userHairHistory;
+    }
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ success: true, history: db.analysisHistory, hairHistory: db.hairAnalysisHistory }));
+    res.end(JSON.stringify({ success: true, history, hairHistory }));
     return;
   }
 

@@ -50,10 +50,10 @@ export class DietaryPlanView {
     const tabsHtml = (this.plans || []).map(p => {
       const isActive = p.id === plan.id;
       let icon = '🥗';
-      if (p.id.includes('barrier')) icon = '💧';
+      if (p.id.includes('hydration')) icon = '💧';
       else if (p.id.includes('hair')) icon = '💇‍♀️';
-      else if (p.id.includes('antiinflammatory')) icon = '🌿';
-      else if (p.id.includes('sebum')) icon = '🍃';
+      else if (p.id.includes('barrier') || p.id.includes('redness')) icon = '🌸';
+      else if (p.id.includes('sebum') || p.id.includes('clarity')) icon = '🍃';
       else if (p.id.includes('collagen')) icon = '✨';
 
       return `

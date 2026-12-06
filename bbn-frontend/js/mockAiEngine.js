@@ -12,7 +12,7 @@ export class MockAiEngine {
    * @param {string|null} presetMode 
    * @returns {Promise<Object>}
    */
-  static async analyze(imageSource, questionnaire = {}, presetMode = null) {
+  static async analyze(imageSource, questionnaire = {}, presetMode = null, user = {}) {
     if (presetMode === 'poor_quality') {
       return {
         success: false,
@@ -33,38 +33,107 @@ export class MockAiEngine {
       };
     }
 
-    let seed = stats ? (stats.avgR + stats.avgG + stats.avgB + Math.round(stats.contrast * 10)) : 100;
-    
-    // Default cosmetic baseline scores (0-100)
-    let skinAppScore = 80 + (seed % 12);
-    let textureScore = 74 + ((seed * 2) % 15);
-    let hydrationScore = 68 + ((seed * 3) % 18);
-    let rednessScore = 76 + ((seed * 5) % 14);
-    let darkSpotsScore = 82 + ((seed * 7) % 12);
-    let underEyeScore = 70 + ((seed * 4) % 16);
-    let poresScore = 75 + ((seed * 6) % 15);
+    const skinType = ((questionnaire.skinType || user.skinType || 'Combination') + '').trim();
+    const mainConcern = ((questionnaire.mainConcern || user.primaryGoal || '') + '').trim();
+    const sensitivity = ((questionnaire.sensitivity || user.sensitivityLevel || 'Mildly Sensitive') + '').trim();
+    const climate = ((questionnaire.climate || user.climate || 'Temperate') + '').trim();
+    const lifestyle = ((questionnaire.lifestyle || '') + '').trim();
 
-    let primaryObservation = 'Balanced skin appearance with localized superficial dehydration indicators';
-    let faceShape = 'Oval';
-    let hairAppearance = 'Glossy hair framing the forehead line';
+    const userIdStr = (user.id || user.email || 'usr_client_local');
+    let userSeed = 0;
+    for (let i = 0; i < userIdStr.length; i++) {
+      userSeed = (userSeed * 31 + userIdStr.charCodeAt(i)) % 997;
+    }
+    const imgSeed = stats ? (stats.avgR + stats.avgG + stats.avgB + Math.round(stats.contrast * 10)) : 100;
+    const varianceSeed = (userSeed + (imgSeed % 300)) % 1000;
+    const jitter = (factor) => ((varianceSeed * factor) % 7) - 3;
+
+    // Default cosmetic baseline scores calibrated by user & questionnaire
+    let hydrationScore = 74;
+    if (skinType.toLowerCase().includes('dry')) {
+      hydrationScore = 52 + (varianceSeed % 8) + jitter(3);
+    } else if (skinType.toLowerCase().includes('oily')) {
+      hydrationScore = 84 + (varianceSeed % 6) + jitter(2);
+    } else if (skinType.toLowerCase().includes('combination')) {
+      hydrationScore = 68 + (varianceSeed % 7) + jitter(4);
+    } else if (skinType.toLowerCase().includes('normal')) {
+      hydrationScore = 82 + (varianceSeed % 6) + jitter(5);
+    }
+    if (climate.toLowerCase().includes('dry') || climate.toLowerCase().includes('cold')) hydrationScore -= 5;
+    if (mainConcern.toLowerCase().includes('hydration')) hydrationScore -= 4;
+
+    let poresScore = 76;
+    if (skinType.toLowerCase().includes('oily')) {
+      poresScore = 56 + (varianceSeed % 8) + jitter(4);
+    } else if (skinType.toLowerCase().includes('combination')) {
+      poresScore = 66 + (varianceSeed % 7) + jitter(3);
+    } else if (skinType.toLowerCase().includes('dry')) {
+      poresScore = 88 + (varianceSeed % 6) + jitter(2);
+    } else {
+      poresScore = 82 + (varianceSeed % 6) + jitter(5);
+    }
+    if (mainConcern.toLowerCase().includes('pore')) poresScore -= 6;
+
+    let rednessScore = 80;
+    if (sensitivity.toLowerCase().includes('reactive') || mainConcern.toLowerCase().includes('redness')) {
+      rednessScore = 55 + (varianceSeed % 9) + jitter(3);
+    } else if (sensitivity.toLowerCase().includes('mildly')) {
+      rednessScore = 70 + (varianceSeed % 8) + jitter(4);
+    } else {
+      rednessScore = 88 + (varianceSeed % 6) + jitter(2);
+    }
+
+    let textureScore = 78;
+    if (mainConcern.toLowerCase().includes('texture')) {
+      textureScore = 62 + (varianceSeed % 8) + jitter(5);
+    } else if (skinType.toLowerCase().includes('dry')) {
+      textureScore = 66 + (varianceSeed % 7) + jitter(2);
+    } else if (skinType.toLowerCase().includes('oily')) {
+      textureScore = 70 + (varianceSeed % 8) + jitter(3);
+    } else {
+      textureScore = 85 + (varianceSeed % 6) + jitter(4);
+    }
+
+    let darkSpotsScore = 82;
+    if (mainConcern.toLowerCase().includes('tone') || lifestyle.toLowerCase().includes('sun')) {
+      darkSpotsScore = 64 + (varianceSeed % 9) + jitter(4);
+    } else {
+      darkSpotsScore = 83 + (varianceSeed % 7) + jitter(3);
+    }
+
+    let underEyeScore = 78;
+    if (lifestyle.toLowerCase().includes('screen') || lifestyle.toLowerCase().includes('travel')) {
+      underEyeScore = 64 + (varianceSeed % 8) + jitter(2);
+    } else {
+      underEyeScore = 80 + (varianceSeed % 7) + jitter(5);
+    }
+
+    let skinAppScore = Math.round(
+      hydrationScore * 0.25 +
+      textureScore * 0.20 +
+      rednessScore * 0.20 +
+      poresScore * 0.15 +
+      darkSpotsScore * 0.10 +
+      underEyeScore * 0.10
+    );
 
     // Apply preset overrides if user selected a demo case
     if (presetMode === 'dry') {
-      hydrationScore = 52;
-      textureScore = 64;
-      skinAppScore = 71;
-      rednessScore = 68;
-      primaryObservation = 'Visible signs of dryness and mild surface flakiness along cheek contours';
+      hydrationScore = 48;
+      textureScore = 62;
+      skinAppScore = 64;
+      rednessScore = 70;
+      poresScore = 86;
     } else if (presetMode === 'oily') {
-      hydrationScore = 85;
-      poresScore = 59;
-      textureScore = 67;
-      skinAppScore = 74;
-      primaryObservation = 'Prominent visual surface shine in the T-zone with visible pore distribution';
+      hydrationScore = 84;
+      poresScore = 56;
+      textureScore = 66;
+      skinAppScore = 73;
     } else if (presetMode === 'redness') {
-      rednessScore = 55;
-      skinAppScore = 72;
-      primaryObservation = 'Visible rosy coloration and superficial vascular flush on cheeks and nasal bridge';
+      rednessScore = 52;
+      skinAppScore = 68;
+      textureScore = 70;
+      hydrationScore = 65;
     } else if (presetMode === 'glow') {
       skinAppScore = 93;
       hydrationScore = 90;
@@ -73,74 +142,106 @@ export class MockAiEngine {
       darkSpotsScore = 91;
       underEyeScore = 86;
       poresScore = 88;
-      primaryObservation = 'High visual clarity, dewy surface reflection, and harmonized barrier appearance';
     }
+
+    let primaryObservation = 'Balanced skin with healthy vitality and natural glow';
+    if (hydrationScore < 60) primaryObservation = 'Visible dryness and low surface moisture needing hydration support';
+    else if (poresScore < 65) primaryObservation = 'Visible T-zone shine and prominent pores needing oil balance';
+    else if (rednessScore < 65) primaryObservation = 'Noticeable facial redness and sensitive barrier needing soothing care';
+    else if (textureScore < 68) primaryObservation = 'Uneven micro-texture needing gentle smoothing and moisture';
+    else if (skinAppScore >= 85) primaryObservation = 'Radiant, luminous complexion with optimal moisture and tone balance';
+
+    let faceShape = 'Oval';
+    let hairAppearance = 'Glossy hair framing the forehead line';
 
     const clamp = (v) => Math.min(96, Math.max(48, Math.round(v)));
 
     const categories = [
       {
         key: 'skinAppearance',
-        title: 'Skin Appearance',
+        title: 'Overall Skin Appearance',
+        conditionStatus: skinAppScore < 70 ? 'Condition: Dull / Fatigued Glow ⛅' : (skinAppScore < 82 ? 'Condition: Natural Healthy Glow 🌿' : 'Condition: Radiant & Luminous ✨'),
         score: clamp(skinAppScore),
-        observation: skinAppScore > 82 ? 'Luminous, radiant overall appearance' : 'Moderate radiance with slight uneven light reflection',
+        observation: skinAppScore > 82 
+          ? 'Your skin shows healthy natural brightness with an even, radiant complexion.' 
+          : (skinAppScore < 70 ? 'Your skin looks slightly tired or fatigued with muted natural glow.' : 'Your skin has a balanced, natural appearance with subtle everyday glow.'),
         confidence: '92% AI Estimate',
-        simpleExplanation: 'Evaluates visible skin reflectivity, clarity, and overall complexion brightness under ambient lighting.',
-        suggestedApproach: 'Maintain gentle antioxidant protection and light morning hydration to enhance natural cosmetic luminescence.'
+        simpleExplanation: 'This measures how well your skin reflects ambient light, which indicates overall skin vitality and freshness.',
+        suggestedApproach: 'Use an antioxidant serum with green tea or gentle Vitamin C in the morning to brighten your natural complexion.'
       },
       {
         key: 'texture',
         title: 'Visible Skin Texture',
+        conditionStatus: textureScore < 65 ? 'Condition: Rough / Flaky Texture 🌾' : (textureScore < 78 ? 'Condition: Mildly Uneven Surface 🫧' : 'Condition: Soft & Smooth Surface 🪞'),
         score: clamp(textureScore),
-        observation: textureScore > 78 ? 'Smooth micro-relief with minimal tactile grain' : 'Mild visible roughness and uneven surface texture around cheeks',
+        observation: textureScore < 65 
+          ? 'We noticed some visible rough patches or subtle flakiness on the cheeks and forehead.' 
+          : (textureScore < 78 ? 'Your skin surface has mild texture variations around the cheek contours.' : 'Your skin looks soft and smooth with very uniform surface feel.'),
         confidence: '88% AI Estimate',
-        simpleExplanation: 'Assesses visual skin smoothness and shadows caused by minor surface micro-texture.',
-        suggestedApproach: 'Introduce gentle PHA or enzyme exfoliants 1-2 times per week to smooth the surface without stripping moisture.'
+        simpleExplanation: 'Dead skin cells and natural moisture loss can cause the skin surface to feel bumpy or look slightly uneven.',
+        suggestedApproach: 'Gently exfoliate 1-2 times a week with mild plant enzymes (like papaya or gentle PHAs) and keep skin moisturized.'
       },
       {
         key: 'hydration',
-        title: 'Hydration Appearance',
+        title: 'Hydration & Moisture',
+        conditionStatus: hydrationScore < 60 ? 'Condition: Dry / Lacks Moisture 💧' : (hydrationScore < 75 ? 'Condition: Mildly Dehydrated 🌤️' : 'Condition: Well Hydrated & Plump ✨'),
         score: clamp(hydrationScore),
-        observation: hydrationScore < 60 ? 'Visible signs of superficial surface dryness' : 'Supple moisture sheen with balanced skin bounce',
+        observation: hydrationScore < 60 
+          ? 'Your image shows signs of dryness, tightness, and low surface moisture on the cheeks.' 
+          : (hydrationScore < 75 ? 'Your skin has moderate moisture but could use an extra hydration boost in dry weather.' : 'Your skin shows great moisture bounce and a supple, dewy appearance.'),
         confidence: '89% AI Estimate',
-        simpleExplanation: 'Detects visible plumpness, lack of dry micro-crepiness, and light-bounce indicative of epidermal water retention.',
-        suggestedApproach: hydrationScore < 60 ? 'Incorporate a multi-weight hyaluronic acid serum followed by a lipid-replenishing ceramide barrier cream.' : 'Continue balanced hydration with lightweight humectants and squalane.'
+        simpleExplanation: 'When skin lacks water or natural plant lipids, moisture evaporates quickly, causing dryness and a tight feeling.',
+        suggestedApproach: hydrationScore < 60 
+          ? 'Pat a hyaluronic acid serum onto damp skin, then seal it in with a plant-ceramide moisturizer.' 
+          : 'Continue using a light daily moisturizer and drink plenty of water to maintain moisture bounce.'
       },
       {
         key: 'redness',
-        title: 'Visible Redness',
+        title: 'Visible Redness & Calmness',
+        conditionStatus: rednessScore < 65 ? 'Condition: Visible Redness & Sensitive 🌸' : (rednessScore < 78 ? 'Condition: Mild Rosy Tone 🌷' : 'Condition: Calm & Balanced Tone 🕊️'),
         score: clamp(rednessScore),
-        observation: rednessScore < 65 ? 'Elevated superficial rosy coloration on cheeks and nasal bridge' : 'Calm, uniform complexion with minimal redness contrast',
+        observation: rednessScore < 65 
+          ? 'We observed noticeable pink or red flushing across your cheeks and around the nose.' 
+          : (rednessScore < 78 ? 'There is a mild natural rosy blush across your mid-face.' : 'Your skin tone looks calm, even, and well-balanced without flushing.'),
         confidence: '94% AI Estimate',
-        simpleExplanation: 'Measures color wavelength variance towards pink and red spectrums across high-vascularity facial zones.',
-        suggestedApproach: 'Apply soothing botanical extracts such as Centella Asiatica (Cica), Madecassoside, and panthenol to comfort the skin.'
+        simpleExplanation: 'Sensitive skin or environmental factors like temperature changes and sun can temporarily dilate surface capillaries.',
+        suggestedApproach: 'Soothe your skin with Centella Asiatica (Cica), pure Aloe Vera, and fragrance-free botanical barrier balms.'
       },
       {
         key: 'darkSpots',
-        title: 'Visible Dark-Spot Appearance',
+        title: 'Visible Tone & Dark Spots',
+        conditionStatus: darkSpotsScore < 72 ? 'Condition: Visible Sun / Dark Spots ☀️' : 'Condition: Even & Clear Complexion 💎',
         score: clamp(darkSpotsScore),
-        observation: darkSpotsScore > 82 ? 'Discreet tone uniformity with negligible spot contrast' : 'Mild localized post-sun discoloration or cosmetic freckling visible',
+        observation: darkSpotsScore < 72 
+          ? 'We noticed some subtle dark spots or uneven sun-kissed coloration on higher cheekbones.' 
+          : 'Your skin tone is very consistent and even, with little to no visible spot contrast.',
         confidence: '86% AI Estimate',
-        simpleExplanation: 'Identifies localized melanin contrast patterns and cosmetic pigmentation irregularities.',
-        suggestedApproach: 'Pair daily broad-spectrum SPF 50+ with 5% Niacinamide and cosmetic Azelaic derivative to balance tone.'
+        simpleExplanation: 'Sun exposure and previous blemishes trigger melanin production, leaving behind harmless cosmetic dark marks.',
+        suggestedApproach: 'Apply broad-spectrum mineral SPF 50 every morning and use Niacinamide or Licorice Root extract to brighten tone.'
       },
       {
         key: 'underEye',
-        title: 'Visible Under-Eye Appearance',
+        title: 'Under-Eye Appearance',
+        conditionStatus: underEyeScore < 70 ? 'Condition: Dark Circles / Puffy Eyes 🌙' : 'Condition: Bright & Rested Eyes ☀️',
         score: clamp(underEyeScore),
-        observation: underEyeScore < 72 ? 'Mild cosmetic shadow appearance and slight puffiness in the orbital zone' : 'Awakened, well-rested orbital eye contour',
+        observation: underEyeScore < 70 
+          ? 'There are mild shadows and slight puffiness visible beneath your lower eyelids.' 
+          : 'Your under-eye area looks bright, smooth, and well-rested.',
         confidence: '85% AI Estimate',
-        simpleExplanation: 'Analyzes visual micro-shadows beneath the lower eyelid and subtle periorbital volume variations.',
-        suggestedApproach: 'Use a caffeine-infused peptide eye hydrogel and gentle drainage acupressure during morning application.'
+        simpleExplanation: 'The skin under your eyes is very delicate. Screen time, fatigue, or fluid retention can cast visible shadows.',
+        suggestedApproach: 'Gently dab a cooling caffeine eye gel or green tea compress onto the orbital bone to depuff and awaken.'
       },
       {
         key: 'pores',
-        title: 'Visible Pores',
+        title: 'Visible Pores & Oiliness',
+        conditionStatus: poresScore < 65 ? 'Condition: Enlarged Pores / Oily Shine 🍃' : (poresScore < 78 ? 'Condition: Visible T-Zone Pores 🔍' : 'Condition: Refined & Clear Pores 🌟'),
         score: clamp(poresScore),
-        observation: poresScore < 72 ? 'Noticeable pore visibility along T-zone and adjacent medial cheeks' : 'Refined, discreet follicular appearance across all facial zones',
+        observation: poresScore < 65 
+          ? 'Pores are visibly noticeable across the nose and inner cheeks with noticeable surface shine.' 
+          : (poresScore < 78 ? 'Moderate pore visibility concentrated mainly on the nose and forehead T-zone.' : 'Your pores appear tight, clear, and discreet across all facial zones.'),
         confidence: '91% AI Estimate',
-        simpleExplanation: 'Estimates geometric aperture dimensions and shadowing of visible skin pores under uniform lighting.',
-        suggestedApproach: 'Incorporate 2-5% Niacinamide and double cleansing with a gentle botanical oil to keep pore lining clear.'
+        simpleExplanation: 'When sebaceous glands produce more natural sebum, pores expand slightly to release it, catching ambient light.',
+        suggestedApproach: 'Cleanse with a gentle amino-acid gel wash and use 2-5% Niacinamide to balance oil and refine pore appearance.'
       }
     ];
 

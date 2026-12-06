@@ -4,6 +4,7 @@ const LOCAL_STORAGE_HISTORY_KEY = 'bbn_scan_history';
 const LOCAL_STORAGE_HAIR_HISTORY_KEY = 'bbn_hair_history';
 const LOCAL_STORAGE_PROFILE_KEY = 'bbn_user_profile';
 const LOCAL_STORAGE_AUTH_KEY = 'bbn_auth_user';
+const LOCAL_STORAGE_TOKEN_KEY = 'bbn_auth_token';
 
 const DEFAULT_HISTORY = [
   {
@@ -79,14 +80,15 @@ export const API = {
       const data = await response.json();
       if (response.ok && data.success) {
         localStorage.setItem(LOCAL_STORAGE_AUTH_KEY, JSON.stringify(data.user));
+        if (data.token) localStorage.setItem(LOCAL_STORAGE_TOKEN_KEY, data.token);
         return { success: true, user: data.user, token: data.token };
       }
       return { success: false, error: data.error || 'Login failed' };
     } catch (e) {
-      return{
+      return {
         success: false,
         error: 'Login failed due to network issues. Please try again later.'
-      }
+      };
     }
   },
 
@@ -100,14 +102,15 @@ export const API = {
       const data = await response.json();
       if (response.ok && data.success) {
         localStorage.setItem(LOCAL_STORAGE_AUTH_KEY, JSON.stringify(data.user));
+        if (data.token) localStorage.setItem(LOCAL_STORAGE_TOKEN_KEY, data.token);
         return { success: true, user: data.user, token: data.token };
       }
       return { success: false, error: data.error || 'Registration failed' };
     } catch (e) {
-      return{
+      return {
         success: false,
         error: 'Registration failed due to network issues. Please try again later.'
-        }
+      };
     }
   },
 
@@ -119,19 +122,54 @@ export const API = {
     return null;
   },
 
-  logout() {
-    localStorage.removeItem(LOCAL_STORAGE_AUTH_KEY);
+  getAuthToken() {
+    return localStorage.getItem(LOCAL_STORAGE_TOKEN_KEY) || null;
+  },
+
+  async logout() {
+    try {
+      const token = this.getAuthToken();
+      if (token) {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({ token })
+        }).catch(() => {});
+      }
+    } catch (e) {
+      console.warn('Backend logout call error:', e);
+    } finally {
+      localStorage.removeItem(LOCAL_STORAGE_AUTH_KEY);
+      localStorage.removeItem(LOCAL_STORAGE_TOKEN_KEY);
+    }
+    return { success: true };
   },
 
   // ----------------------------------------------------
-  // Skin Analysis
+  // Skin Analysis (Auth Enforced)
   // ----------------------------------------------------
   async analyzeBeautyImage(imageData, questionnaire = {}, presetMode = null) {
+    const currentUser = this.getCurrentUser();
+    if (!currentUser) {
+      return {
+        success: false,
+        errorType: 'AUTH_REQUIRED',
+        message: 'Authentication required. Please sign in or register before starting your AI Beauty Scan.'
+      };
+    }
+
+    const token = this.getAuthToken();
     try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+
       const response = await fetch('/api/analyze-beauty-image', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ image: imageData, questionnaire, presetMode })
+        headers,
+        body: JSON.stringify({ image: imageData, questionnaire, presetMode, user: currentUser, token })
       });
 
       if (response.ok) {
@@ -140,6 +178,9 @@ export const API = {
       }
       
       const errData = await response.json().catch(() => ({}));
+      if (errData.errorType === 'AUTH_REQUIRED') {
+        return errData;
+      }
       if (errData.errorType === 'POOR_IMAGE_QUALITY') {
         return errData;
       }
@@ -147,8 +188,8 @@ export const API = {
       console.info('Backend API unavailable, using resilient client MockAiEngine fallback.');
     }
 
-    // Client-side fallback
-    const result = await MockAiEngine.analyze(imageData, questionnaire, presetMode);
+    // Client-side fallback with user-specific context
+    const result = await MockAiEngine.analyze(imageData, questionnaire, presetMode, currentUser);
     if (result.success) {
       this.saveHistoryLocal({
         id: result.analysisId,
@@ -174,14 +215,27 @@ export const API = {
   },
 
   // ----------------------------------------------------
-  // Hair Analysis
+  // Hair Analysis (Auth Enforced)
   // ----------------------------------------------------
   async analyzeHairImage(imageData, questionnaire = {}, presetMode = null) {
+    const currentUser = this.getCurrentUser();
+    if (!currentUser) {
+      return {
+        success: false,
+        errorType: 'AUTH_REQUIRED',
+        message: 'Authentication required. Please sign in or register before starting your Hair Analysis.'
+      };
+    }
+
+    const token = this.getAuthToken();
     try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+
       const response = await fetch('/api/analyze-hair', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ image: imageData, questionnaire, presetMode })
+        headers,
+        body: JSON.stringify({ image: imageData, questionnaire, presetMode, user: currentUser, token })
       });
 
       if (response.ok) {
@@ -189,7 +243,7 @@ export const API = {
         return data;
       }
       const errData = await response.json().catch(() => ({}));
-      if (errData.errorType === 'POOR_IMAGE_QUALITY') return errData;
+      if (errData.errorType === 'AUTH_REQUIRED' || errData.errorType === 'POOR_IMAGE_QUALITY') return errData;
     } catch (e) {
       console.info('Hair API fallback');
     }
@@ -211,11 +265,11 @@ export const API = {
       hairTypeLabel: 'Type 2 Wavy • Medium Porosity',
       primaryCharacteristic: 'Visible wave definition with slight cuticle flyaways and dry mid-lengths',
       categories: [
-        { key: 'hairDensity', title: 'Visible Hair Density', score: 84, observation: 'Full, abundant strand coverage along root partings', confidence: '91% AI Estimate', simpleExplanation: 'Evaluates visible hair fiber density and contrast along scalp line.', suggestedApproach: 'Massage a peptide & rosemary scalp tonic nightly to stimulate micro-circulation.' },
-        { key: 'hairTexture', title: 'Visible Pattern & Micro-Relief', score: 78, observation: 'Type 2 Wavy with slight cuticle irregularities', confidence: '89% AI Estimate', simpleExplanation: 'Identifies curl, wave, or straight alignment.', suggestedApproach: 'Use sulfate-free gentle cleansers and wide-tooth combs.' },
-        { key: 'hairShine', title: 'Hair Shine & Moisture Lustre', score: 72, observation: 'Moderate light reflection, mild dryness along ends', confidence: '87% AI Estimate', simpleExplanation: 'Measures specular reflection off outer hair cuticle sheath.', suggestedApproach: 'Seal cuticles with lightweight cold-pressed argan oil.' },
-        { key: 'scalpComfort', title: 'Visible Scalp Comfort', score: 76, observation: 'Clean, comfortable visual scalp parting with balanced barrier', confidence: '92% AI Estimate', simpleExplanation: 'Monitors root shine, particulate flakiness, and redness.', suggestedApproach: 'Incorporate a gentle clarifying scrub or 1% salicylic acid scalp treatment.' },
-        { key: 'frizzControl', title: 'Frizz & Cuticle Alignment', score: 70, observation: 'Moderate halo flyaways and strand displacement', confidence: '88% AI Estimate', simpleExplanation: 'Detects detached micro-fibers projecting outside hair silhouette.', suggestedApproach: 'Apply a phyto-keratin bond mask weekly.' }
+        { key: 'hairDensity', title: 'Visible Hair Density', conditionStatus: 'Condition: Full & Abundant Strands 🌿', score: 84, observation: 'Full, abundant strand coverage along root partings.', confidence: '91% AI Estimate', simpleExplanation: 'Evaluates visible hair fiber density and contrast along scalp line.', suggestedApproach: 'Massage a peptide & rosemary scalp tonic nightly to stimulate micro-circulation.' },
+        { key: 'hairTexture', title: 'Visible Pattern & Micro-Relief', conditionStatus: 'Condition: Well-Defined Wave 💫', score: 78, observation: 'Type 2 Wavy with slight cuticle irregularities.', confidence: '89% AI Estimate', simpleExplanation: 'Identifies curl, wave, or straight alignment.', suggestedApproach: 'Use sulfate-free gentle cleansers and wide-tooth combs.' },
+        { key: 'hairShine', title: 'Hair Shine & Moisture Lustre', conditionStatus: 'Condition: Moderate Shine 🪞', score: 72, observation: 'Moderate light reflection, mild dryness along ends.', confidence: '87% AI Estimate', simpleExplanation: 'Measures specular reflection off outer hair cuticle sheath.', suggestedApproach: 'Seal cuticles with lightweight cold-pressed argan oil.' },
+        { key: 'scalpComfort', title: 'Visible Scalp Comfort', conditionStatus: 'Condition: Clean & Calm Scalp 🕊️', score: 76, observation: 'Clean, comfortable visual scalp parting with balanced barrier.', confidence: '92% AI Estimate', simpleExplanation: 'Monitors root shine, particulate flakiness, and redness.', suggestedApproach: 'Incorporate a gentle clarifying scrub or 1% salicylic acid scalp treatment.' },
+        { key: 'frizzControl', title: 'Frizz & Cuticle Alignment', conditionStatus: 'Condition: Moderate Flyaways 🌬️', score: 70, observation: 'Moderate halo flyaways and strand displacement.', confidence: '88% AI Estimate', simpleExplanation: 'Detects detached micro-fibers projecting outside hair silhouette.', suggestedApproach: 'Apply a phyto-keratin bond mask weekly.' }
       ],
       recommendations: {
         summary: 'Your Hair Analysis highlights a natural wave pattern with moderate cuticle roughness. Your customized ritual focuses on scalp invigoration and strand lipid replenishment.',
@@ -238,16 +292,31 @@ export const API = {
   },
 
   async analyzeHairQuestionnaire(formData) {
+    const currentUser = this.getCurrentUser();
+    if (!currentUser) {
+      return {
+        success: false,
+        errorType: 'AUTH_REQUIRED',
+        message: 'Authentication required. Please sign in or register before taking the Hair Questionnaire.'
+      };
+    }
+
+    const token = this.getAuthToken();
     try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+
       const response = await fetch('/api/analyze-hair-questionnaire', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ questionnaire: formData })
+        headers,
+        body: JSON.stringify({ questionnaire: formData, user: currentUser, token })
       });
       if (response.ok) {
         const data = await response.json();
         return data;
       }
+      const errData = await response.json().catch(() => ({}));
+      if (errData.errorType === 'AUTH_REQUIRED') return errData;
     } catch (e) {
       console.info('Questionnaire API fallback');
     }
@@ -362,10 +431,11 @@ export const API = {
     if (raw) {
       try { return JSON.parse(raw); } catch (e) {}
     }
+    const currentUser = this.getCurrentUser();
     return {
-      name: "Alex Chen",
-      skinType: "Combination",
-      hairType: "Wavy / Medium Density",
+      name: currentUser ? (currentUser.name || "Member") : "",
+      skinType: currentUser ? (currentUser.skinType || "Combination") : "Combination",
+      hairType: currentUser ? (currentUser.hairType || "Type 2 Wavy") : "Type 2 Wavy",
       mainConcern: "Hydration & Glow",
       sensitivity: "Mildly Sensitive",
       ageGroup: "25-34",
